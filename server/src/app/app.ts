@@ -1,0 +1,53 @@
+import express, { type Request, type Response, type NextFunction } from 'express';
+
+// Logger
+import morgan from 'morgan';
+
+// Middleware
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+
+// Config
+import passport from '#features/auth/config/passport.config.js';
+import env from '#config/env.js';
+
+// Core
+import ApiError from '#core/errors/ApiError.js';
+import errorHandler from '#core/errors/errorHandler.js';
+
+// Routes
+import authRouter from '#features/auth/auth.router.js';
+
+// Initialize Express app
+const app = express();
+
+// Global middleware
+app.use(morgan('dev'));
+app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+// Authentication middleware
+app.use(passport.initialize());
+
+// Health check
+app.get('/health', (_req: Request, res: Response) => {
+  res.status(200).json({
+    ok: true,
+    message: 'Server is running',
+  });
+});
+
+// API routes
+app.use('/api/v1/auth', authRouter);
+
+// Handle undefined routes (404)
+app.use((_req: Request, _res: Response, next: NextFunction) => {
+  next(new ApiError(404, 'Route not found'));
+});
+
+// Global error handler (must be last)
+app.use(errorHandler);
+
+export default app;

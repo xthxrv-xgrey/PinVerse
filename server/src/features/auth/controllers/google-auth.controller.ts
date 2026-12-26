@@ -1,0 +1,49 @@
+import type { Request, Response } from 'express';
+
+import { userDao } from '#features/user/dao/user.dao.js';
+import ApiError from '#core/errors/ApiError.js';
+import ApiResponse from '#core/response/ApiResponse.js';
+
+import { loginService } from '../services/login.service.js';
+import { refreshTokenCookie } from '../config/cookie.config.js';
+
+export const googleAuthController = async (req: Request, res: Response): Promise<void> => {
+  const googleUser = req.googleUser;
+
+  if (!googleUser) {
+    throw new ApiError(401, 'Google authentication failed');
+  }
+
+  const email = googleUser.emails?.[0]?.value;
+
+  if (!email) {
+    throw new ApiError(400, 'Google account email not found');
+  }
+
+  let user = await userDao.findByEmail(email);
+
+  if (!user) {
+    user = await userDao.createGoogleUser({
+      fullname: googleUser.displayName,
+      email,
+      googleId: googleUser.id,
+      picture: googleUser.photos?.[0]?.value ?? '',
+    });
+  } else if (user.googleId && user.googleId !== googleUser.id) {
+    throw new ApiError(403, 'Account mismatch');
+  } else if (!user.googleId) {
+    user.googleId = googleUser.id;
+    await user.save();
+  }
+
+  const { accessToken, refreshToken } = await loginService({
+    userId: user._id.toString(),
+    userAgent: req.headers['user-agent'] ?? '',
+    ipAddress: req.ip ?? '',
+  });
+
+  res.cookie('refreshToken', refreshToken, refreshTokenCookie);
+
+  const response = new ApiResponse(200, { user, accessToken });
+  res.status(response.statusCode).json(response);
+};

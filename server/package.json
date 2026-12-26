@@ -21,16 +21,40 @@
     "#config/*.js": {
       "development": "./src/config/*.ts",
       "default": "./dist/config/*.js"
+    },
+    "#constants/*.js": {
+      "development": "./src/constants/*.ts",
+      "default": "./dist/constants/*.js"
+    },
+    "#core/*.js": {
+      "development": "./src/core/*.ts",
+      "default": "./dist/core/*.js"
+    },
+    "#features/*.js": {
+      "development": "./src/features/*.ts",
+      "default": "./dist/features/*.js"
     }
   },
   "dependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/morgan": "^1.9.10",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "mongoose": "^9.13.6"
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.12.1",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
+    "@types/passport": "^1.0.17",
+    "@types/passport-google-oauth20": "^2.0.17",
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2"
