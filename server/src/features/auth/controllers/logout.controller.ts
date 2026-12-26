@@ -1,9 +1,8 @@
 import type { Request, Response } from 'express';
-import asyncHandler from '#core/utils/asyncHandler.js';
 import ApiError from '#core/errors/ApiError.js';
 import { sessionDao } from '../dao/session.dao.js';
-import ApiResponse from '#core/response/ApiResponse.js';
 import { refreshTokenCookie } from '../config/cookie.config.js';
+import { sendResponse } from '#utils/response/sendResponse.util.js';
 
 export const logoutController = async (req: Request, res: Response) => {
   const session = req.authSession;
@@ -16,7 +15,5 @@ export const logoutController = async (req: Request, res: Response) => {
 
   res.clearCookie('refreshToken', refreshTokenCookie);
 
-  const response = new ApiResponse(200, null, 'Logout successful!');
-
-  res.status(response.statusCode).json(response);
+  sendResponse(res, 200, null, 'Logout successful!');
 };

@@ -33,6 +33,10 @@
     "#features/*.js": {
       "development": "./src/features/*.ts",
       "default": "./dist/features/*.js"
+    },
+    "#utils/*.js": {
+      "development": "./src/utils/*.ts",
+      "default": "./dist/utils/*.js"
     }
   },
   "dependencies": {

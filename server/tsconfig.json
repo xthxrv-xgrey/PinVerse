@@ -11,7 +11,8 @@
       "#config/*.js": ["./src/config/*.ts"],
       "#constants/*.js": ["./src/constants/*.ts"],
       "#core/*.js": ["./src/core/*.ts"],
-      "#features/*.js": ["./src/features/*.ts"]
+      "#features/*.js": ["./src/features/*.ts"],
+      "#utils/*.js": ["./src/utils/*.ts"]
     },
 
     "customConditions": ["development"],

@@ -17,6 +17,7 @@ import errorHandler from '#core/errors/errorHandler.js';
 
 // Routes
 import authRouter from '#features/auth/auth.router.js';
+import pinRouter from '#features/pin/pin.router.js';
 
 // Initialize Express app
 const app = express();
@@ -41,6 +42,7 @@ app.get('/health', (_req: Request, res: Response) => {
 
 // API routes
 app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/pins', pinRouter);
 
 // Handle undefined routes (404)
 app.use((_req: Request, _res: Response, next: NextFunction) => {

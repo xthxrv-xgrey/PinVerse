@@ -10,12 +10,13 @@ import { googleProfileMiddleware } from '#core/middlewares/google-profile.middle
 import passport from '#features/auth/config/passport.config.js';
 
 // Controllers
-import { googleAuthController } from './controllers/google-auth.controller.js';
-import { refreshController } from './controllers/refresh.controller.js';
-import { logoutController } from './controllers/logout.controller.js';
-import { logoutAllController } from './controllers/logout-all.controller.js';
-import { meController } from './controllers/me.controller.js';
-
+import {
+  googleAuthController,
+  refreshController,
+  logoutController,
+  logoutAllController,
+  meController,
+} from './controllers/index.controller.js';
 const router = Router();
 
 const oauthStateCookie: CookieOptions = {
