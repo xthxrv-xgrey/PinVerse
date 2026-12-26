@@ -16,6 +16,7 @@ const requiredEnvFields = [
   'CLOUDINARY_CLOUD_NAME',
   'CLOUDINARY_API_KEY',
   'CLOUDINARY_API_SECRET',
+  'GEMINI_API_KEY',
 ] as const;
 
 const missingFields = requiredEnvFields.filter((field) => !process.env[field]);
@@ -61,6 +62,8 @@ const env = {
   CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY!,
 
   CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET!,
+
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY!,
 } as const;
 
 export default env;
