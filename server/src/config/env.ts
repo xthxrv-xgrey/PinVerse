@@ -13,6 +13,9 @@ const requiredEnvFields = [
   'REFRESH_TOKEN_SECRET',
   'REFRESH_TOKEN_EXPIRY',
   'CLIENT_URL',
+  'CLOUDINARY_CLOUD_NAME',
+  'CLOUDINARY_API_KEY',
+  'CLOUDINARY_API_SECRET',
 ] as const;
 
 const missingFields = requiredEnvFields.filter((field) => !process.env[field]);
@@ -52,6 +55,12 @@ const env = {
   REFRESH_TOKEN_EXPIRY: process.env.REFRESH_TOKEN_EXPIRY!,
 
   CLIENT_URL: process.env.CLIENT_URL!,
+
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME!,
+
+  CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY!,
+
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET!,
 } as const;
 
 export default env;
