@@ -39,7 +39,7 @@ const PinDetails = () => {
   const onDelete = async () => {
     try {
       await deletePin.mutateAsync(pin._id);
-      navigate('/');
+      navigate('/', { replace: true });
     } catch {
       // The message under the buttons reads deletePin.error.
     }

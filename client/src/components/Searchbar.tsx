@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 const Searchbar = () => {
@@ -6,10 +6,12 @@ const Searchbar = () => {
   const [searchParams] = useSearchParams();
   const q = searchParams.get('q') ?? '';
   const [value, setValue] = useState(q);
+  const [prevQ, setPrevQ] = useState(q);
 
-  useEffect(() => {
+  if (q !== prevQ) {
+    setPrevQ(q);
     setValue(q);
-  }, [q]);
+  }
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();

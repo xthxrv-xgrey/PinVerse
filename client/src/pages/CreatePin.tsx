@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useCreatePin } from '@/features/pins/hooks/usePinMutations';
@@ -15,40 +15,55 @@ const CreatePin = () => {
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const previewRef = useRef<string | null>(null);
+
+  const updatePreview = (file: File | null) => {
+    if (previewRef.current) {
+      URL.revokeObjectURL(previewRef.current);
+      previewRef.current = null;
+    }
+
+    const nextUrl = file ? URL.createObjectURL(file) : null;
+    previewRef.current = nextUrl;
+    setPreview(nextUrl);
+  };
 
   useEffect(() => {
-    if (!image) return;
+    return () => {
+      if (previewRef.current) {
+        URL.revokeObjectURL(previewRef.current);
+      }
+    };
+  }, []);
 
-    const url = URL.createObjectURL(image);
-    setPreview(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [image]);
-
-  const onFileChange = (file: File | undefined) => {
+  const onFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
     setFormError(null);
 
     if (!file) {
       setImage(null);
-      setPreview(null);
+      updatePreview(null);
       return;
     }
 
     if (!ALLOWED_TYPES.includes(file.type)) {
+      event.target.value = '';
       setImage(null);
-      setPreview(null);
+      updatePreview(null);
       setFormError('Use a JPG, PNG, or WebP image.');
       return;
     }
 
     if (file.size > MAX_IMAGE_BYTES) {
+      event.target.value = '';
       setImage(null);
-      setPreview(null);
+      updatePreview(null);
       setFormError('Image must be 10 MB or smaller.');
       return;
     }
 
     setImage(file);
+    updatePreview(file);
   };
 
   const onSubmit = async (event: FormEvent) => {
@@ -91,7 +106,7 @@ const CreatePin = () => {
             id="pin-image"
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => onFileChange(event.target.files?.[0])}
+            onChange={onFileChange}
             className="mt-1 block w-full text-sm"
           />
         </div>

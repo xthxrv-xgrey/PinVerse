@@ -17,22 +17,22 @@ export interface Pin {
   __v: number;
 }
 
-export interface CreatePinResponse extends ApiResponse<{
+export type CreatePinResponse = ApiResponse<{
   pin: Pin;
-}> {}
+}>;
 
-export interface GetPinResponse extends ApiResponse<{
+export type GetPinResponse = ApiResponse<{
   pin: Pin;
-}> {}
+}>;
 
-export interface GetFeedResponse extends ApiResponse<{
+export type GetFeedResponse = ApiResponse<{
   pins: Pin[];
   nextCursor: string | null;
-}> {}
+}>;
 
-export interface SearchPinsResponse extends ApiResponse<{
+export type SearchPinsResponse = ApiResponse<{
   pins: Pin[];
-}> {}
+}>;
 
 export interface CreatePinRequest {
   title?: string;
