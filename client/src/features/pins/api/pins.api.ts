@@ -46,10 +46,9 @@ export const pinsApi = {
 
   // The server reads `q` (1-200 characters) and returns up to 20 pins.
   search: async (q: string): Promise<SearchPinsResponse['data']> => {
-    const { data } = await api.get<ApiResponse<SearchPinsResponse['data']>>(
-      '/api/v1/pins/search',
-      { params: { q } }
-    );
+    const { data } = await api.get<ApiResponse<SearchPinsResponse['data']>>('/api/v1/pins/search', {
+      params: { q },
+    });
 
     return data.data;
   },

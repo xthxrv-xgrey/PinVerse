@@ -9,7 +9,10 @@ const AppLayout = () => {
 
   if (isFullScreen) {
     return (
-      <main key={pathname} className="min-h-screen bg-background text-foreground animate-page-enter">
+      <main
+        key={pathname}
+        className="min-h-screen bg-background text-foreground animate-page-enter"
+      >
         <Outlet />
       </main>
     );

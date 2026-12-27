@@ -154,11 +154,7 @@ const Login = () => {
       <LoginCollage pins={firstPagePins} />
 
       <div className="glass-panel relative z-10 w-full max-w-md rounded-3xl p-8 text-center backdrop-blur-md sm:p-10 md:backdrop-blur-xl">
-        <img
-          src={logo}
-          alt="PinVerse"
-          className="mx-auto mb-5 h-12 w-12 object-contain"
-        />
+        <img src={logo} alt="PinVerse" className="mx-auto mb-5 h-12 w-12 object-contain" />
 
         <h1
           className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl"

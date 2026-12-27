@@ -9,7 +9,13 @@ interface StateViewProps {
   action?: ReactNode;
 }
 
-const StateView = ({ icon: Icon, title, description, tone = 'default', action }: StateViewProps) => {
+const StateView = ({
+  icon: Icon,
+  title,
+  description,
+  tone = 'default',
+  action,
+}: StateViewProps) => {
   return (
     <div className="mx-auto flex min-h-[52vh] max-w-md flex-col items-center justify-center px-4 text-center">
       <div
@@ -35,7 +41,9 @@ const StateView = ({ icon: Icon, title, description, tone = 'default', action }:
         </p>
       )}
 
-      {action && <div className="mt-6 flex flex-wrap items-center justify-center gap-3">{action}</div>}
+      {action && (
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">{action}</div>
+      )}
     </div>
   );
 };

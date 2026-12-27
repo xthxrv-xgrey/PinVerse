@@ -241,7 +241,10 @@ const CreatePin = () => {
               </p>
 
               <p className="mt-1.5 text-sm text-muted-foreground">
-                or <span className="font-medium text-accent underline underline-offset-2">browse files</span>
+                or{' '}
+                <span className="font-medium text-accent underline underline-offset-2">
+                  browse files
+                </span>
               </p>
 
               <p className="mt-5 rounded-full border border-border bg-secondary/70 px-3.5 py-1 text-xs font-medium text-muted-foreground">

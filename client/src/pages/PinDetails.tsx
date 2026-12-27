@@ -135,10 +135,7 @@ const PinDetails = () => {
     <div className="relative isolate mx-auto max-w-5xl px-1 py-4 sm:py-8">
       {/* Soft blurred copy of the pin image (kept light on phones) */}
       {!errored && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-        >
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
           <img
             src={pin.imageUrl}
             alt=""
