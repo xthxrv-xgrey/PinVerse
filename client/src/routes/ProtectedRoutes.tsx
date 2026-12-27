@@ -10,8 +10,12 @@ const ProtectedRoutes = () => {
   // would send a logged-in user away from /create.
   if (!isAuthReady) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <p className="text-gray-500">Checking your session...</p>
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+        <span
+          aria-hidden="true"
+          className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-accent"
+        />
+        <p className="text-sm text-muted-foreground">Checking your session…</p>
       </div>
     );
   }
