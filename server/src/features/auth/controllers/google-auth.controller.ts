@@ -6,6 +6,7 @@ import ApiError from '#core/errors/ApiError.js';
 import { loginService } from '../services/login.service.js';
 import { refreshTokenCookie } from '../config/cookie.config.js';
 import { sendResponse } from '#utils/response/sendResponse.util.js';
+import env from '#config/env.js';
 
 export const googleAuthController = async (req: Request, res: Response): Promise<void> => {
   const googleUser = req.googleUser;
@@ -36,7 +37,7 @@ export const googleAuthController = async (req: Request, res: Response): Promise
     await user.save();
   }
 
-  const { accessToken, refreshToken } = await loginService({
+  const { refreshToken } = await loginService({
     userId: user._id.toString(),
     userAgent: req.headers['user-agent'] ?? '',
     ipAddress: req.ip ?? '',
@@ -44,5 +45,5 @@ export const googleAuthController = async (req: Request, res: Response): Promise
 
   res.cookie('refreshToken', refreshToken, refreshTokenCookie);
 
-  sendResponse(res, 200, { user, accessToken });
+  res.redirect(env.CLIENT_URL);
 };

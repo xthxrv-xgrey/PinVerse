@@ -7,14 +7,13 @@ interface LoginInput {
 }
 
 export const loginService = async ({ userId, userAgent, ipAddress }: LoginInput) => {
-  const { accessToken, refreshToken } = await createSession({
+  const { refreshToken } = await createSession({
     userId,
     userAgent,
     ipAddress,
   });
 
   return {
-    accessToken,
     refreshToken,
   };
 };
