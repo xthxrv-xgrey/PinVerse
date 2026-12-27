@@ -1,4 +1,5 @@
 import { PinModel } from '../models/pin.model.js';
+import { Types } from 'mongoose';
 
 type NewPin = {
   userId: string;
@@ -21,6 +22,24 @@ export const pinDao = {
       .sort({ _id: -1 })
       .limit(limit)
       .lean(),
+
+  findEmbedding: (id: string) => PinModel.findById(id).select('+embedding').lean(),
+
+  findSimilar: (id: string, queryVector: number[], limit: number) =>
+    PinModel.aggregate([
+      {
+        $vectorSearch: {
+          index: 'pin_vector',
+          path: 'embedding',
+          queryVector,
+          numCandidates: 200,
+          limit: limit + 1, // the pin itself will be among the results
+        },
+      },
+      { $match: { _id: { $ne: new Types.ObjectId(id) } } },
+      { $limit: limit },
+      { $project: { embedding: 0 } },
+    ]),
 
   setEmbedding: (id: string, embedding: number[]) =>
     PinModel.updateOne({ _id: id }, { embedding, embeddingStatus: 'ready' }),

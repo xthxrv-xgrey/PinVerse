@@ -8,12 +8,14 @@ import {
   getFeed,
   deletePin,
   searchPins,
+  similarPins,
 } from './controllers/index.controller.js';
 
 const router = Router();
 
 router.get('/', asyncHandler(getFeed));
 router.get('/search', asyncHandler(searchPins));
+router.get('/:id/similar', asyncHandler(similarPins));
 router.get('/:id', asyncHandler(getPin));
 router.post('/', authMiddleware, uploadSingleImage, asyncHandler(createPin));
 router.delete('/:id', authMiddleware, asyncHandler(deletePin));
