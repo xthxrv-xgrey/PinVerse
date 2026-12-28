@@ -4,12 +4,12 @@ import Sidebar from "@/shared/components/Sidebar";
 
 const MainLayout = () => {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background text-foreground">
       <Sidebar />
 
-      <div className="pb-24 md:pb-4 md:pl-18">
+      <div className="pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-10 md:pl-[var(--spacing-sidebar)]">
         <Header />
-        <main className="px-2 sm:px-4">
+        <main className="px-3 sm:px-5 lg:px-7">
           <Outlet />
         </main>
       </div>

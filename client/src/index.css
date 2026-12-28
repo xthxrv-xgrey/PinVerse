@@ -1,22 +1,68 @@
 @import "tailwindcss";
 
 @theme {
+  /* Monochrome Palette — photos are the only color */
   --color-background: #ffffff;
-  --color-foreground: #141416;
-  --color-surface: #f5f5f4;
-  --color-secondary: #f4f4f5;
-  --color-muted-foreground: #71717a;
-  --color-border: #e4e4e7;
-  --color-hover: #ececee;
-  /* --color-accent: #141416; */
-  --color-accent: #d91e2a;
-  /* --color-accent-hover: #2e2e32; */
-  --color-accent-hover: #b91822;
+  --color-foreground: #0a0a0a;
+  --color-surface: #f4f4f4;
+  --color-secondary: #ececec;
+  --color-muted-foreground: #525252;
+  --color-subtle-foreground: #737373;
+  --color-border: #e4e4e4;
+  --color-border-strong: #111111;
+  --color-hover: #ececec;
+  --color-accent: #0a0a0a;
+  --color-accent-hover: #262626;
   --color-accent-foreground: #ffffff;
-  --color-accent-soft: #fef2f2;
-  --color-destructive: #dc2626;
+  --color-accent-soft: #f4f4f4;
+  --color-destructive: #0a0a0a;
+
+  /* Typography */
+  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-sans);
+
+  /* Radii — 12px for pin images & cards, sharp for controls */
+  --radius-none: 0px;
+  --radius-control: 2px;
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+
+  /* Layout */
+  --spacing-sidebar: 4.5rem;
+  --spacing-header: 4.5rem;
 }
 
+@layer base {
+  html {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    overflow-x: clip;
+  }
+
+  /* Crisp visible keyboard focus across all interactive elements */
+  :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+}
+
+/* Pure CSS Animations */
 @keyframes skeleton-shimmer {
   0% {
     background-position: 200% 0;
@@ -27,7 +73,82 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #f4f4f5 25%, #e4e4e7 50%, #f4f4f5 75%);
+  background: linear-gradient(90deg, #f4f4f4 25%, #e6e6e6 50%, #f4f4f4 75%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes voice-wave {
+  from {
+    transform: scaleY(0.32);
+    opacity: 0.45;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.voice-wave-bar {
+  animation-name: voice-wave;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes brand-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.96);
+  }
+}
+
+.brand-pulse {
+  animation: brand-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes loading-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.loading-bar {
+  animation: loading-bar 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Respect user motion preferences globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .skeleton-shimmer {
+    animation: none;
+    background: #efefef;
+  }
+
+  .brand-pulse {
+    animation: none;
+    opacity: 1;
+  }
+
+  .loading-bar {
+    animation: none;
+    transform: translateX(0);
+    width: 100%;
+  }
 }

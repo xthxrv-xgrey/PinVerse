@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 import { Link, useLocation } from "react-router";
-import logo from "@/assets/logo/logo.png";
+import { BrandMark } from "@/shared/components/BrandLogo";
 
 const navItems: {
   path: string;
@@ -37,19 +37,20 @@ const Sidebar = () => {
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-18 flex-col items-center border-r border-border bg-background/95 py-5 md:flex">
+      {/* Desktop Architectural Rail */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[var(--spacing-sidebar)] flex-col items-center border-r border-border bg-background py-5 md:flex">
         <Link
           to="/"
           aria-label="PinVerse Home"
-          className="mb-8 flex h-11 w-11 items-center justify-center rounded-2xl transition-transform duration-150 hover:scale-105 active:scale-95"
+          title="PinVerse"
+          className="mb-8 flex h-11 w-11 items-center justify-center transition-opacity duration-150 hover:opacity-80 active:opacity-70"
         >
-          <img src={logo} alt="PinVerse" className="h-8 w-8 object-contain" />
+          <BrandMark size={32} />
         </Link>
 
         <nav
           aria-label="Primary navigation"
-          className="flex flex-1 flex-col items-center gap-3"
+          className="flex flex-1 flex-col items-center gap-2.5"
         >
           {navItems.map(({ path, label, icon: Icon, accent }) => {
             const active = isActive(path);
@@ -61,20 +62,23 @@ const Sidebar = () => {
                 aria-label={label}
                 title={label}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-11 w-11 items-center justify-center rounded-2xl transition-all duration-150 active:scale-95 ${
+                className={`relative flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] transition-colors duration-150 ${
                   accent
-                    ? `bg-accent text-accent-foreground hover:bg-red-500 ${
-                        active ? "ring-2 ring-black/70 ring-offset-2" : ""
+                    ? `bg-foreground text-background hover:bg-accent-hover ${
+                        active ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""
                       }`
                     : active
-                      ? "bg-gray-200 text-foreground"
-                      : "text-muted-foreground hover:bg-hover/70 hover:scale-105 hover:text-black"
+                      ? "bg-surface text-foreground"
+                      : "text-subtle-foreground hover:bg-surface hover:text-foreground"
                 }`}
               >
-                <Icon size={21} strokeWidth={active || accent ? 2.3 : 1.8} />
+                <Icon size={20} strokeWidth={active || accent ? 2.2 : 1.7} />
 
                 {active && !accent && (
-                  <span className="absolute -left-3.5 h-5 w-1 rounded-r-full bg-red-500" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[13px] h-6 w-[2px] bg-foreground"
+                  />
                 )}
               </Link>
             );
@@ -86,95 +90,89 @@ const Sidebar = () => {
           aria-label="Settings"
           title="Settings"
           aria-current={isActive("/settings") ? "page" : undefined}
-          className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
+          className={`relative flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] transition-colors duration-150 ${
             isActive("/settings")
-              ? "bg-hover text-foreground"
-              : "text-muted-foreground hover:bg-hover hover:text-foreground"
+              ? "bg-surface text-foreground"
+              : "text-subtle-foreground hover:bg-surface hover:text-foreground"
           }`}
         >
-          <Settings size={19} strokeWidth={1.8} />
+          <Settings
+            size={19}
+            strokeWidth={isActive("/settings") ? 2.2 : 1.7}
+          />
+          {isActive("/settings") && (
+            <span
+              aria-hidden="true"
+              className="absolute -left-[13px] h-6 w-[2px] bg-foreground"
+            />
+          )}
         </Link>
       </aside>
 
-      {/* Mobile Floating Bottom Glass Dock */}
+      {/* Mobile Thumb-Friendly Bottom Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="
-          glass-panel
-          fixed
-          inset-x-3
-          bottom-[calc(env(safe-area-inset-bottom)+12px)]
-          z-50
-          flex
-          h-17
-          items-center
-          justify-around
-          rounded-2xl
-          border
-          border-white/20
-          bg-background/75
-          px-1.5
-          shadow-[0_8px_32px_rgba(0,0,0,0.12)]
-          backdrop-blur-xl
-          md:hidden
-        "
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
-        {navItems.map(({ path, label, icon: Icon, accent }) => {
-          const active = isActive(path);
+        <div className="flex h-16 items-center justify-around px-1">
+          {navItems.map(({ path, label, icon: Icon, accent }) => {
+            const active = isActive(path);
 
-          return (
-            <Link
-              key={label}
-              to={path}
-              aria-label={label}
-              title={label}
-              aria-current={active ? "page" : undefined}
-              className={`
-                relative
-                flex
-                h-11
-                w-10
-                shrink-0
-                items-center
-                justify-center
-                rounded-xl
-                transition-all
-                duration-200
-                active:scale-90
-                ${
+            return (
+              <Link
+                key={label}
+                to={path}
+                aria-label={label}
+                title={label}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] transition-colors duration-150 ${
                   accent
-                    ? "h-12 w-12 rounded-2xl bg-accent text-accent-foreground shadow-md hover:bg-accent-hover"
+                    ? `bg-foreground text-background hover:bg-accent-hover ${
+                        active ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""
+                      }`
                     : active
-                      ? "bg-hover text-foreground"
-                      : "text-muted-foreground hover:bg-hover/70 hover:text-foreground"
-                }
-              `}
-            >
-              <Icon
-                size={accent ? 23 : 20}
-                strokeWidth={active || accent ? 2.3 : 1.8}
+                      ? "bg-surface text-foreground"
+                      : "text-subtle-foreground hover:bg-surface hover:text-foreground"
+                }`}
+              >
+                <Icon
+                  size={accent ? 21 : 20}
+                  strokeWidth={active || accent ? 2.2 : 1.7}
+                />
+
+                {active && !accent && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-[10px] h-[2px] w-6 bg-foreground"
+                  />
+                )}
+              </Link>
+            );
+          })}
+
+          <Link
+            to="/settings"
+            aria-label="Settings"
+            title="Settings"
+            aria-current={isActive("/settings") ? "page" : undefined}
+            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] transition-colors duration-150 ${
+              isActive("/settings")
+                ? "bg-surface text-foreground"
+                : "text-subtle-foreground hover:bg-surface hover:text-foreground"
+            }`}
+          >
+            <Settings
+              size={20}
+              strokeWidth={isActive("/settings") ? 2.2 : 1.7}
+            />
+            {isActive("/settings") && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-[10px] h-[2px] w-6 bg-foreground"
               />
-
-              {active && !accent && (
-                <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-accent" />
-              )}
-            </Link>
-          );
-        })}
-
-        <Link
-          to="/settings"
-          aria-label="Settings"
-          title="Settings"
-          aria-current={isActive("/settings") ? "page" : undefined}
-          className={`flex h-11 w-10 shrink-0 items-center justify-center rounded-xl transition-all active:scale-90 ${
-            isActive("/settings")
-              ? "bg-hover text-foreground"
-              : "text-muted-foreground hover:bg-hover hover:text-foreground"
-          }`}
-        >
-          <Settings size={20} strokeWidth={1.8} />
-        </Link>
+            )}
+          </Link>
+        </div>
       </nav>
     </>
   );

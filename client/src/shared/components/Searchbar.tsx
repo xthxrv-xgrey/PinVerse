@@ -51,10 +51,10 @@ const Searchbar = () => {
   };
 
   const buttonClass =
-    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-black transition-all duration-150 hover:bg-gray-300 active:scale-95";
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-transparent text-foreground transition-colors duration-150 hover:border-foreground hover:bg-foreground hover:text-background";
 
   return (
-    <div className="flex w-full items-center gap-2 rounded-2xl bg-stone-200 p-2 shadow-sm">
+    <div className="flex w-full items-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-surface p-1.5 focus-within:border-foreground focus-within:bg-background">
       <input
         type="text"
         value={search}
@@ -65,7 +65,7 @@ const Searchbar = () => {
         }}
         placeholder="Search PinVerse..."
         aria-label="Search pins"
-        className="h-10 min-w-0 flex-1 bg-transparent px-3 text-sm font-semibold text-black placeholder:text-gray-600 outline-none"
+        className="h-9 min-w-0 flex-1 bg-transparent px-2.5 text-sm font-medium text-foreground placeholder:text-subtle-foreground outline-none focus-visible:outline-none"
       />
       <button
         type="button"
@@ -73,16 +73,16 @@ const Searchbar = () => {
         aria-label="Search"
         className={buttonClass}
       >
-        <ScanSearch size={22} />
+        <ScanSearch size={19} strokeWidth={1.8} />
       </button>
       <button
         type="button"
         onClick={handleVoiceSearch}
         disabled={listening}
         aria-label="Voice search"
-        className={`${buttonClass} ${listening ? "animate-pulse bg-red-200" : ""}`}
+        className={`${buttonClass} ${listening ? "animate-pulse bg-foreground text-background" : ""}`}
       >
-        <Mic size={22} />
+        <Mic size={19} strokeWidth={1.8} />
       </button>
     </div>
   );

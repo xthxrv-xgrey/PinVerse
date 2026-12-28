@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import {
+  AlertCircle,
   CircleUserRound,
   LogOut,
   Mic,
@@ -163,24 +164,25 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-white/90 backdrop-blur-2xl">
-      <div className="flex h-19 items-center gap-3 px-3 sm:gap-5 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur-md">
+      <div className="flex h-[var(--spacing-header)] items-center gap-3 px-3 sm:gap-4 sm:px-5 lg:px-7">
         {/* Search bar */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             submitSearch(query);
           }}
-          className={`group relative flex h-12 min-w-0 flex-1 items-center rounded-2xl border bg-[#f7f7f7] px-3 transition-all duration-300 sm:h-12.5 sm:px-4 ${
+          className={`group relative flex h-11 min-w-0 flex-1 items-center rounded-[var(--radius-control)] border px-3 transition-colors duration-150 sm:h-12 sm:px-3.5 ${
             listening
-              ? "border-accent bg-accent-soft/50 shadow-lg shadow-red-100 ring-4 ring-accent/10"
-              : "border-transparent hover:border-border focus-within:border-accent focus-within:bg-white focus-within:ring-4 focus-within:ring-accent/10"
+              ? "border-foreground bg-background ring-1 ring-foreground"
+              : "border-border bg-surface hover:border-foreground/40 focus-within:border-foreground focus-within:bg-background"
           }`}
         >
           <Search
-            size={19}
+            size={18}
+            strokeWidth={1.8}
             className={`shrink-0 transition-colors ${
-              listening ? "text-accent" : "text-zinc-400"
+              listening ? "text-foreground" : "text-subtle-foreground"
             }`}
           />
 
@@ -189,10 +191,10 @@ const Header = () => {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               listening
-                ? "I'm listening..."
-                : "Search ideas, inspiration, aesthetics..."
+                ? "Listening..."
+                : "Search frames, moods, aesthetics..."
             }
-            className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm font-medium text-foreground outline-none placeholder:text-zinc-400"
+            className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm font-medium text-foreground outline-none placeholder:text-subtle-foreground focus-visible:outline-none"
           />
 
           {/* Microphone */}
@@ -202,91 +204,104 @@ const Header = () => {
             aria-label={listening ? "Stop voice search" : "Search with voice"}
             aria-pressed={listening}
             title="Voice search"
-            className={`relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl transition-all duration-300 sm:h-10 sm:w-10 ${
+            className={`relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-control)] border transition-colors duration-150 sm:h-9 sm:w-9 ${
               listening
-                ? "bg-accent text-white shadow-lg shadow-red-200"
-                : "bg-white text-zinc-500 shadow-sm hover:bg-accent hover:text-white"
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-background text-muted-foreground hover:border-foreground hover:bg-foreground hover:text-background"
             }`}
           >
             {listening && (
-              <>
-                <span className="absolute inset-0 animate-ping rounded-xl bg-white/20" />
-                <span className="absolute inset-1 rounded-lg border border-white/30 animate-pulse" />
-              </>
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 animate-pulse border border-background/40"
+              />
             )}
 
             <span className="relative z-10">
               {listening ? (
-                <AudioLines size={20} className="animate-pulse" />
+                <AudioLines size={17} strokeWidth={2} />
               ) : (
-                <Mic size={19} />
+                <Mic size={17} strokeWidth={1.8} />
               )}
             </span>
           </button>
 
           {/* Listening indicator */}
           {listening && (
-            <div className="absolute left-0 right-0 top-15 z-50 rounded-2xl border border-red-100 bg-white p-4 shadow-xl sm:left-auto sm:w-80">
-              <div className="flex items-center justify-between">
+            <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 rounded-[var(--radius-control)] border border-foreground bg-background p-5 shadow-[0_14px_40px_rgba(0,0,0,0.12)] sm:left-auto sm:w-80">
+              <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-                    <span className="relative h-2.5 w-2.5 rounded-full bg-accent" />
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute h-full w-full animate-ping rounded-full bg-foreground opacity-50" />
+                    <span className="relative h-2 w-2 rounded-full bg-foreground" />
                   </span>
 
-                  <span className="text-xs font-bold tracking-wider text-accent">
-                    LISTENING TO YOU
+                  <span className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-foreground">
+                    Listening
                   </span>
                 </div>
 
                 <button
                   type="button"
                   onClick={startVoiceSearch}
-                  className="rounded-lg p-1 text-muted-foreground hover:bg-surface"
+                  className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-control)] text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
                   aria-label="Stop listening"
                 >
-                  <X size={16} />
+                  <X size={15} strokeWidth={2} />
                 </button>
               </div>
 
-              {/* Sound wave */}
+              {/* Monochrome sound wave */}
               <div className="my-5 flex h-10 items-center justify-center gap-1">
                 {Array.from({ length: 25 }).map((_, i) => (
                   <span
                     key={i}
-                    className="w-1 rounded-full bg-accent"
+                    className="voice-wave-bar w-[2px] bg-foreground"
                     style={{
                       height: `${8 + ((i * 17) % 29)}px`,
-                      animation: `voice-wave ${
-                        0.45 + (i % 5) * 0.12
-                      }s ease-in-out infinite alternate`,
+                      animationDuration: `${0.45 + (i % 5) * 0.12}s`,
                       animationDelay: `${i * 0.035}s`,
                     }}
                   />
                 ))}
               </div>
 
-              <p className="text-center text-sm font-semibold text-zinc-800">
-                {transcript || "Say something you're looking for..."}
+              <p className="text-center text-sm font-semibold text-foreground">
+                {transcript || "Say what you're looking for."}
               </p>
 
-              <p className="mt-2 text-center text-xs text-muted-foreground">
-                Speak naturally. We're listening.
+              <p className="mt-1.5 text-center text-xs text-subtle-foreground">
+                Speak naturally. We'll catch it.
               </p>
             </div>
           )}
 
-          {/* Voice errors */}
+          {/* Voice errors — unmistakable monochrome framing with icon */}
           {voiceError && !listening && (
-            <div className="absolute left-0 right-0 top-15 z-50 flex items-start justify-between gap-3 rounded-xl border border-red-100 bg-white p-3 text-xs text-red-600 shadow-xl sm:left-auto sm:w-80">
-              {voiceError}
+            <div
+              role="alert"
+              className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 flex items-start gap-2.5 rounded-[var(--radius-control)] border border-foreground border-l-4 bg-background p-3.5 text-xs text-foreground shadow-[0_14px_40px_rgba(0,0,0,0.12)] sm:left-auto sm:w-80"
+            >
+              <AlertCircle
+                size={16}
+                strokeWidth={2}
+                className="mt-0.5 shrink-0 text-foreground"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold uppercase tracking-[0.12em]">
+                  Voice search error
+                </p>
+                <p className="mt-0.5 text-muted-foreground">{voiceError}</p>
+              </div>
 
               <button
                 type="button"
                 onClick={() => setVoiceError("")}
                 aria-label="Dismiss error"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
               >
-                <X size={15} />
+                <X size={14} strokeWidth={2} />
               </button>
             </div>
           )}
@@ -300,10 +315,10 @@ const Header = () => {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label="Account menu"
               aria-expanded={menuOpen}
-              className={`flex h-12 items-center gap-2 rounded-2xl border p-1.5 transition-all ${
+              className={`flex h-11 items-center gap-2 rounded-[var(--radius-control)] border px-1.5 transition-colors sm:h-12 ${
                 menuOpen
-                  ? "border-accent bg-accent-soft"
-                  : "border-border bg-white hover:border-accent"
+                  ? "border-foreground bg-surface"
+                  : "border-border bg-background hover:border-foreground"
               }`}
             >
               {user.avatar ? (
@@ -311,18 +326,19 @@ const Header = () => {
                   src={user.avatar}
                   alt=""
                   referrerPolicy="no-referrer"
-                  className="h-9 w-9 rounded-xl object-cover"
+                  className="h-8 w-8 rounded-full object-cover ring-1 ring-border"
                 />
               ) : (
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                  <CircleUserRound size={22} />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-foreground">
+                  <CircleUserRound size={20} strokeWidth={1.7} />
                 </span>
               )}
 
               <ChevronDown
-                size={15}
-                className={`hidden mr-1 text-muted-foreground transition-transform sm:block ${
-                  menuOpen ? "rotate-180" : ""
+                size={14}
+                strokeWidth={2}
+                className={`mr-0.5 hidden text-muted-foreground transition-transform duration-150 sm:block ${
+                  menuOpen ? "rotate-180 text-foreground" : ""
                 }`}
               />
             </button>
@@ -336,11 +352,13 @@ const Header = () => {
                   onClick={() => setMenuOpen(false)}
                 />
 
-                <div className="absolute right-0 top-14 z-50 w-64 overflow-hidden rounded-2xl border border-border bg-white p-2 shadow-2xl">
+                <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 overflow-hidden rounded-[var(--radius-control)] border border-foreground bg-background p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.12)]">
                   <div className="border-b border-border px-3 py-3">
-                    <p className="truncate text-sm font-bold">{user.name}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Welcome back ✨
+                    <p className="truncate font-display text-sm font-bold tracking-tight text-foreground">
+                      {user.name}
+                    </p>
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-subtle-foreground">
+                      Good eye. Keep it.
                     </p>
                   </div>
 
@@ -348,12 +366,12 @@ const Header = () => {
                     type="button"
                     disabled={isLoading}
                     onClick={() => logout(false)}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition hover:bg-red-50 hover:text-accent disabled:opacity-50"
+                    className="mt-1 flex w-full items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
                   >
                     {isLoading ? (
-                      <Loader2 size={18} className="animate-spin" />
+                      <Loader2 size={16} className="animate-spin" />
                     ) : (
-                      <LogOut size={18} />
+                      <LogOut size={16} strokeWidth={1.8} />
                     )}
                     Log out
                   </button>
@@ -362,7 +380,7 @@ const Header = () => {
                     type="button"
                     disabled={isLoading}
                     onClick={() => logout(true)}
-                    className="w-full rounded-xl px-3 py-3 text-left text-xs font-medium text-muted-foreground transition hover:bg-red-50 hover:text-accent disabled:opacity-50"
+                    className="w-full rounded-[var(--radius-control)] px-3 py-2.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-foreground disabled:opacity-50"
                   >
                     Log out of all devices
                   </button>
@@ -374,29 +392,14 @@ const Header = () => {
           !isLoading && (
             <a
               href={`${apiBaseUrl}/api/v1/auth/google`}
-              className="inline-flex h-12 shrink-0 items-center gap-2 rounded-2xl bg-accent px-4 text-sm font-bold text-white shadow-md shadow-red-200 transition-all hover:-translate-y-0.5 hover:bg-accent-hover active:scale-95"
+              className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-4 text-xs font-semibold uppercase tracking-[0.12em] text-background transition-colors hover:bg-accent-hover sm:h-12 sm:px-5"
             >
-              <CircleUserRound size={19} />
+              <CircleUserRound size={17} strokeWidth={1.8} />
               <span className="hidden sm:inline">Sign in</span>
             </a>
           )
         )}
       </div>
-
-      <style>
-        {`
-          @keyframes voice-wave {
-            from {
-              transform: scaleY(0.35);
-              opacity: 0.5;
-            }
-            to {
-              transform: scaleY(1);
-              opacity: 1;
-            }
-          }
-        `}
-      </style>
     </header>
   );
 };
