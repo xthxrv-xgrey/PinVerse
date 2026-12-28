@@ -2,6 +2,12 @@ import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mong
 
 const userSchema = new Schema(
   {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 60,
+    },
     email: {
       type: String,
       required: true,
@@ -9,11 +15,14 @@ const userSchema = new Schema(
       lowercase: true,
       trim: true,
     },
-    name: {
+    username: {
       type: String,
+      unique: true,
       required: true,
+      lowercase: true,
       trim: true,
-      maxlength: 60,
+      minlength: 3,
+      maxlength: 30,
     },
     googleId: {
       type: String,

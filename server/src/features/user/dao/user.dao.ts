@@ -2,6 +2,7 @@ import { UserModel } from '#features/user/models/user.model.js';
 
 interface CreateGoogleUserDTO {
   fullname: string;
+  username: string;
   email: string;
   googleId: string;
   picture: string;

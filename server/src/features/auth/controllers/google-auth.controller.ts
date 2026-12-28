@@ -5,8 +5,8 @@ import ApiError from '#core/errors/ApiError.js';
 
 import { loginService } from '../services/login.service.js';
 import { refreshTokenCookie } from '../config/cookie.config.js';
-import { sendResponse } from '#utils/response/sendResponse.util.js';
 import env from '#config/env.js';
+import { withUniqueUsername } from '#features/user/utils/username.util.js';
 
 export const googleAuthController = async (req: Request, res: Response): Promise<void> => {
   const googleUser = req.googleUser;
@@ -24,12 +24,15 @@ export const googleAuthController = async (req: Request, res: Response): Promise
   let user = await userDao.findByEmail(email);
 
   if (!user) {
-    user = await userDao.createGoogleUser({
-      fullname: googleUser.displayName,
-      email,
-      googleId: googleUser.id,
-      picture: googleUser.photos?.[0]?.value ?? '',
-    });
+    user = await withUniqueUsername((username) =>
+      userDao.createGoogleUser({
+        username,
+        fullname: googleUser.displayName,
+        email,
+        googleId: googleUser.id,
+        picture: googleUser.photos?.[0]?.value ?? '',
+      })
+    );
   } else if (user.googleId && user.googleId !== googleUser.id) {
     throw new ApiError(403, 'Account mismatch');
   } else if (!user.googleId) {
