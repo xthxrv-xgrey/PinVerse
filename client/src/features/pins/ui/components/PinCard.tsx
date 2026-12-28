@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Link } from 'react-router';
-import { ImageOff } from 'lucide-react';
+import { useState } from "react";
+import { Link } from "react-router";
+import { ImageOff } from "lucide-react";
 
-import type { Pin } from '@/features/pins/api/pins.api';
+import type { Pin } from "@/features/pins/api/pins.api";
 
 interface PinCardProps {
   pin: Pin;
@@ -13,7 +13,7 @@ const PinCard = ({ pin }: PinCardProps) => {
   const [errored, setErrored] = useState(false);
 
   const hasDimensions = pin.width > 0 && pin.height > 0;
-  const aspectRatio = hasDimensions ? `${pin.width} / ${pin.height}` : '4 / 5';
+  const aspectRatio = hasDimensions ? `${pin.width} / ${pin.height}` : "4 / 5";
 
   const handleImageRef = (node: HTMLImageElement | null) => {
     if (node && node.complete && node.naturalWidth > 0 && !loaded) {
@@ -24,19 +24,27 @@ const PinCard = ({ pin }: PinCardProps) => {
   return (
     <Link
       to={`/pin/${pin._id}`}
-      aria-label={pin.title ? pin.title : 'View pin'}
-      className="group relative block overflow-hidden rounded-2xl bg-surface ring-1 ring-black/[0.06] transition-shadow duration-200 hover:shadow-[0_14px_30px_rgba(20,20,22,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      aria-label={pin.title ? pin.title : "View pin"}
+      className="group relative block overflow-hidden rounded-[var(--radius-card)] bg-surface ring-1 ring-border transition-[box-shadow,ring-color] duration-200 hover:ring-foreground/30 hover:shadow-[0_14px_30px_rgba(10,10,10,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
       style={{ aspectRatio }}
     >
-      {/* Shimmer placeholder while image loads */}
+      {/* Monochrome shimmer placeholder while image loads */}
       {!loaded && !errored && (
         <div aria-hidden="true" className="skeleton-shimmer absolute inset-0" />
       )}
 
       {errored ? (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-secondary px-4 text-center text-muted-foreground">
-          <ImageOff size={20} strokeWidth={1.7} />
-          <span className="text-xs font-medium">Image unavailable</span>
+        <div
+          role="img"
+          aria-label="Image unavailable"
+          className="flex h-full w-full flex-col items-center justify-center gap-2 border border-dashed border-foreground/25 bg-surface px-4 text-center text-foreground"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] border border-foreground/20 bg-background">
+            <ImageOff size={18} strokeWidth={1.8} aria-hidden="true" />
+          </span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+            Image unavailable
+          </span>
         </div>
       ) : (
         <img
@@ -49,16 +57,16 @@ const PinCard = ({ pin }: PinCardProps) => {
           decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
-          className={`h-full w-full object-cover transition-all duration-300 ease-out group-hover:scale-[1.035] ${
-            loaded ? 'opacity-100' : 'opacity-0'
+          className={`h-full w-full object-cover transition-[transform,opacity] duration-300 ease-out group-hover:scale-[1.03] ${
+            loaded ? "opacity-100" : "opacity-0"
           }`}
         />
       )}
 
-      {/* Soft title overlay — rendered only when the pin has a title */}
+      {/* Editorial caption scrim — visible on hover, keyboard focus, and touch devices */}
       {pin.title && !errored && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/72 via-black/32 to-transparent px-3.5 pb-3 pt-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
-          <p className="line-clamp-2 text-[13px] font-medium leading-snug text-white drop-shadow-xs">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3.5 pb-3 pt-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+          <p className="line-clamp-2 text-[13px] font-medium leading-snug text-white">
             {pin.title}
           </p>
         </div>

@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo } from "react";
 
-import type { Pin } from '@/features/pins/api/pins.api';
-import { useColumnCount } from '@/features/pins/hooks/useColumnCount';
+import type { Pin } from "@/features/pins/api/pins.api";
+import { useColumnCount } from "@/features/pins/hooks/useColumnCount";
 
-import PinCard from './PinCard';
+import PinCard from "./PinCard";
 
 interface PinGridProps {
   pins: Pin[];
@@ -42,11 +42,11 @@ const PinGrid = ({ pins }: PinGridProps) => {
 
   return (
     <div
-      className="mx-auto grid max-w-[1920px] items-start gap-3 py-3 sm:gap-4 sm:py-4"
+      className="mx-auto grid max-w-[1920px] items-start gap-3.5 py-4 sm:gap-4 sm:py-5 lg:gap-5"
       style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
     >
       {columns.map((column, colIndex) => (
-        <div key={colIndex} className="flex flex-col gap-3 sm:gap-4">
+        <div key={colIndex} className="flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
           {column.map((pin) => (
             <PinCard key={pin._id} pin={pin} />
           ))}

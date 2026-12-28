@@ -41,15 +41,15 @@ const PinGridSkeleton = ({ count = 16 }: PinGridSkeletonProps) => {
     <div
       aria-label="Loading pins"
       aria-busy="true"
-      className="mx-auto grid max-w-[1920px] items-start gap-3 py-3 sm:gap-4 sm:py-4"
+      className="mx-auto grid max-w-[1920px] items-start gap-3.5 py-4 sm:gap-4 sm:py-5 lg:gap-5"
       style={{ gridTemplateColumns: `repeat(${columnCount}, minmax(0, 1fr))` }}
     >
       {columns.map((column, colIndex) => (
-        <div key={colIndex} className="flex flex-col gap-3 sm:gap-4">
+        <div key={colIndex} className="flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
           {column.map(({ key, ratio }) => (
             <div
               key={key}
-              className="skeleton-shimmer w-full rounded-2xl ring-1 ring-black/4"
+              className="skeleton-shimmer w-full rounded-[var(--radius-card)] ring-1 ring-border"
               style={{ aspectRatio: `1 / ${ratio}` }}
             />
           ))}

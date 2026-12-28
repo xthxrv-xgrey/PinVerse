@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
-import { AlertCircle, ImagePlus, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowUpRight, ImagePlus, RefreshCw } from "lucide-react";
 import { usePins } from "../../hooks/usePins";
 import StateView from "../components/StateView";
 import PinGridSkeleton from "../components/PinGridSkeleton";
@@ -51,9 +51,9 @@ const Home = () => {
             <button
               type="button"
               onClick={loadFeed}
-              className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm"
+              className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-accent-hover"
             >
-              <RefreshCw size={15} />
+              <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
               Try again
             </button>
           }
@@ -66,14 +66,15 @@ const Home = () => {
     return (
       <StateView
         icon={ImagePlus}
-        title="Your gallery is waiting"
-        description="Upload the first image to kick off the board."
+        title="The wall is blank."
+        description="Good eye. Pin the first frame and set the tone."
         action={
           <Link
             to="/create"
-            className="rounded-full border px-5 py-2.5 text-sm"
+            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-accent-hover"
           >
             Create a pin
+            <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
           </Link>
         }
       />
@@ -85,20 +86,24 @@ const Home = () => {
       <PinGrid pins={pins} />
 
       {hasMore && (
-        <div className="flex flex-col items-center gap-3 pb-6 pt-4">
+        <div className="flex flex-col items-center gap-3.5 pb-10 pt-6">
           <button
             ref={loadMoreRef}
             type="button"
             onClick={loadFeed}
             disabled={feedLoading}
-            className="rounded-full border px-6 py-2.5 text-sm disabled:opacity-60"
+            className="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-foreground bg-background px-7 text-xs font-semibold uppercase tracking-[0.16em] text-foreground transition-colors hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-50"
           >
             {feedLoading ? "Loading more…" : "Load more"}
           </button>
           {feedError && (
-            <p className="text-sm text-red-600">
-              Could not load more. Click to retry.
-            </p>
+            <div
+              role="alert"
+              className="inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-foreground border-l-4 bg-background px-4 py-2.5 text-xs font-medium text-foreground"
+            >
+              <AlertCircle size={15} strokeWidth={2} aria-hidden="true" />
+              <span>Could not load more. Click Load more to retry.</span>
+            </div>
           )}
         </div>
       )}

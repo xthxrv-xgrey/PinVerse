@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
+  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   Compass,
@@ -14,6 +15,7 @@ import {
 import { usePins } from "@/features/pins/hooks/usePins";
 import PinGrid from "@/features/pins/ui/components/PinGrid";
 import PinGridSkeleton from "@/features/pins/ui/components/PinGridSkeleton";
+import { BrandLockup } from "@/shared/components/BrandLogo";
 
 const CATEGORIES = [
   {
@@ -143,13 +145,20 @@ function Tags({ active }: { active: string }) {
           <Link
             key={tag}
             to={searchUrl(tag)}
-            className={`rounded-full border px-4 py-2.5 text-xs font-semibold transition-all duration-300 sm:text-sm ${
+            aria-current={selected ? "true" : undefined}
+            className={`rounded-[var(--radius-control)] border px-3.5 py-2 text-xs font-semibold tracking-[0.02em] transition-colors duration-150 sm:text-[13px] ${
               selected
-                ? "border-accent bg-accent text-white shadow-md shadow-red-200"
-                : "border-border bg-white hover:-translate-y-0.5 hover:border-accent hover:bg-accent-soft hover:text-accent"
+                ? "border-foreground bg-foreground text-background"
+                : "border-border bg-background text-foreground hover:border-foreground hover:bg-surface"
             }`}
           >
-            <span className={selected ? "text-white" : "text-accent"}>#</span>{" "}
+            <span
+              className={
+                selected ? "text-background/60" : "text-subtle-foreground"
+              }
+            >
+              #
+            </span>{" "}
             {tag}
           </Link>
         );
@@ -173,48 +182,60 @@ const Explore = () => {
   // EXPLORE HOME
   if (!q) {
     return (
-      <main className="min-h-screen bg-background text-foreground">
-        <div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-8 sm:py-12">
-          {/* Hero */}
-          <section className="relative isolate overflow-hidden rounded-[30px] bg-[#171719] px-6 py-14 text-white sm:px-12 sm:py-20 lg:px-16">
-            <div className="pointer-events-none absolute -right-20 -top-32 -z-10 h-96 w-96 rounded-full bg-red-600/30 blur-[100px]" />
-
-            <div className="pointer-events-none absolute -bottom-40 left-1/3 -z-10 h-80 w-80 rounded-full bg-orange-500/10 blur-[100px]" />
+      <div className="bg-background text-foreground">
+        <div className="mx-auto max-w-[1440px] space-y-14 py-6 sm:space-y-20 sm:py-10">
+          {/* Monochrome Editorial Hero */}
+          <section className="relative isolate overflow-hidden rounded-[var(--radius-card)] border border-foreground bg-foreground px-6 py-14 text-background sm:px-12 sm:py-20 lg:px-16">
+            {/* Subtle architectural grid lines — zero color */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10 opacity-[0.08]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)",
+                backgroundSize: "56px 56px",
+              }}
+            />
 
             <div className="relative z-10 max-w-xl">
-              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold tracking-wider text-white/80">
-                <Sparkles size={15} className="text-red-400" />
-                YOUR DAILY DOSE OF INSPIRATION
+              <div className="mb-8 inline-flex items-center gap-2 border border-white/25 bg-white/5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/85">
+                <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
+                Issue — Visual Discovery
               </div>
 
-              <h1 className="text-5xl font-black leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
-                Discover
+              <h1 className="font-display text-5xl font-extrabold leading-[0.98] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
+                Find what
                 <br />
-                something
+                stops the
                 <br />
-                <span className="text-red-500">extraordinary.</span>
+                <span className="text-white/50">scroll.</span>
               </h1>
 
-              <p className="mt-6 max-w-md text-sm leading-7 text-white/60 sm:text-base">
-                A universe of ideas, aesthetics and creativity. Find the things
-                you love and save the things that inspire you.
+              <p className="mt-6 max-w-md text-sm leading-7 text-white/70 sm:text-base">
+                No noise, no clutter. Just sharp frames, strong moods, and the
+                ideas worth keeping.
               </p>
 
               <Link
                 to={searchUrl("Trending")}
-                className="group mt-8 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-bold text-zinc-900 transition-all hover:-translate-y-1 hover:bg-red-500 hover:text-white"
+                className="group mt-9 inline-flex h-12 items-center gap-3 rounded-[var(--radius-control)] border border-white bg-white px-6 text-xs font-semibold uppercase tracking-[0.14em] text-foreground transition-colors duration-150 hover:bg-transparent hover:text-white"
               >
                 Start exploring
                 <ArrowUpRight
-                  size={18}
-                  className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                  size={16}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
               </Link>
             </div>
 
-            {/* Decorative photos */}
-            <div className="pointer-events-none absolute right-8 top-1/2 hidden h-[85%] w-[42%] -translate-y-1/2 lg:block">
-              <div className="absolute right-4 top-0 h-[48%] w-[43%] rotate-6 overflow-hidden rounded-3xl border-4 border-white/10 shadow-2xl">
+            {/* Existing editorial photos — kept in full color inside crisp monochrome frames */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-10 top-1/2 hidden h-[82%] w-[40%] -translate-y-1/2 lg:block"
+            >
+              <div className="absolute right-2 top-0 h-[50%] w-[46%] overflow-hidden rounded-[var(--radius-card)] border border-white/30 bg-neutral-900 shadow-[0_24px_50px_rgba(0,0,0,0.45)]">
                 <img
                   src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=600&q=80"
                   alt=""
@@ -222,7 +243,7 @@ const Explore = () => {
                 />
               </div>
 
-              <div className="absolute bottom-0 left-5 h-[55%] w-[48%] -rotate-6 overflow-hidden rounded-3xl border-4 border-white/10 shadow-2xl">
+              <div className="absolute bottom-0 left-4 h-[54%] w-[50%] overflow-hidden rounded-[var(--radius-card)] border border-white/30 bg-neutral-900 shadow-[0_24px_50px_rgba(0,0,0,0.45)]">
                 <img
                   src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=600&q=80"
                   alt=""
@@ -230,69 +251,74 @@ const Explore = () => {
                 />
               </div>
 
-              <div className="absolute right-0 top-[45%] flex h-16 w-16 items-center justify-center rounded-2xl bg-accent text-3xl shadow-2xl">
-                ✦
+              <div className="absolute right-0 top-[44%] flex h-12 w-12 items-center justify-center rounded-[var(--radius-control)] border border-white bg-white font-display text-xl font-extrabold text-foreground shadow-lg">
+                +
               </div>
             </div>
           </section>
 
-          {/* Categories */}
+          {/* Categories — full-color photography, strictly monochrome chrome & index numerals */}
           <section>
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
               <div>
-                <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-widest text-accent">
-                  <Compass size={15} />
-                  EXPLORE YOUR INTERESTS
+                <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-subtle-foreground">
+                  <Compass size={14} strokeWidth={1.8} aria-hidden="true" />
+                  Index
                 </div>
 
-                <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
-                  Find your thing.
+                <h2 className="font-display text-3xl font-extrabold tracking-[-0.03em] text-foreground sm:text-4xl">
+                  Pick a mood.
                 </h2>
 
                 <p className="mt-2 text-sm text-muted-foreground">
-                  A little inspiration for every kind of you.
+                  Twelve rooms to start from.
                 </p>
               </div>
 
-              <span className="rounded-full bg-surface px-4 py-2 text-xs font-bold text-muted-foreground">
-                12 CATEGORIES
+              <span className="border border-border bg-surface px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                01 — 12
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
               {CATEGORIES.map((category, index) => (
                 <Link
                   key={category.name}
                   to={searchUrl(category.name)}
-                  className={`group relative isolate flex min-h-52.5 flex-col justify-between overflow-hidden rounded-[22px] bg-zinc-800 p-4 sm:min-h-62.5 sm:p-5 ${
-                    index === 0 || index === 5 ? "lg:min-h-62.5" : ""
-                  }`}
+                  className="group relative isolate flex min-h-52 flex-col justify-between overflow-hidden rounded-[var(--radius-card)] bg-foreground p-4 ring-1 ring-border transition-[box-shadow,ring-color] duration-200 hover:ring-foreground/40 hover:shadow-[0_14px_30px_rgba(10,10,10,0.14)] sm:min-h-64 sm:p-5"
                 >
                   <img
                     src={category.image}
                     alt={category.name}
                     loading="lazy"
-                    className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
 
-                  <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/10 to-black/20" />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/25 to-black/30"
+                  />
 
                   <div className="flex items-start justify-between">
-                    <span className="text-3xl transition-transform duration-300 group-hover:scale-125">
-                      {category.emoji}
+                    <span className="font-display text-xs font-bold tracking-[0.14em] text-white/85">
+                      {String(index + 1).padStart(2, "0")}
                     </span>
 
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white opacity-0 backdrop-blur transition-all group-hover:opacity-100">
-                      <ArrowUpRight size={17} />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border border-white/40 bg-black/45 text-white backdrop-blur-xs transition-colors duration-150 group-hover:border-white group-hover:bg-white group-hover:text-foreground group-focus-visible:border-white group-focus-visible:bg-white group-focus-visible:text-foreground">
+                      <ArrowUpRight
+                        size={15}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-black text-white sm:text-xl">
+                    <h3 className="font-display text-lg font-extrabold tracking-[-0.02em] text-white sm:text-xl">
                       {category.name}
                     </h3>
 
-                    <p className="mt-1 text-xs font-medium text-white/70">
+                    <p className="mt-1 text-xs font-medium text-white/75">
                       {category.description}
                     </p>
                   </div>
@@ -302,98 +328,103 @@ const Explore = () => {
           </section>
 
           {/* Trending */}
-          <section className="relative overflow-hidden rounded-[28px] border border-border bg-[#fafafa] p-6 sm:p-9">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-red-100/60 blur-3xl" />
-
-            <div className="relative">
-              <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-widest text-accent">
-                <TrendingUp size={15} />
-                WHAT'S THE VIBE?
-              </div>
-
-              <div className="mb-6 flex items-center justify-between gap-4">
-                <div>
-                  <h2 className="text-2xl font-black tracking-tight sm:text-3xl">
-                    Trending aesthetics.
-                  </h2>
-
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Discover moods and styles worth exploring.
-                  </p>
+          <section className="rounded-[var(--radius-card)] border border-border bg-surface p-6 sm:p-10">
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+              <div>
+                <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-subtle-foreground">
+                  <TrendingUp size={14} strokeWidth={1.8} aria-hidden="true" />
+                  Aesthetics
                 </div>
 
-                <Sparkles size={28} className="shrink-0 text-accent" />
+                <h2 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-foreground sm:text-3xl">
+                  Trending right now.
+                </h2>
+
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Tap any tag to pull the board.
+                </p>
               </div>
 
-              <Tags active="" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-subtle-foreground">
+                {TAGS.length} tags
+              </span>
             </div>
+
+            <Tags active="" />
           </section>
 
           {/* Create CTA */}
-          <section className="flex flex-col items-center justify-between gap-6 rounded-[28px] bg-accent-soft px-6 py-8 sm:flex-row sm:px-10">
+          <section className="flex flex-col items-start justify-between gap-6 rounded-[var(--radius-card)] border border-foreground bg-background px-6 py-8 sm:flex-row sm:items-center sm:px-10 sm:py-9">
             <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-accent shadow-sm">
-                <ImageIcon size={25} />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-foreground text-background">
+                <ImageIcon size={22} strokeWidth={1.8} aria-hidden="true" />
               </div>
 
               <div>
-                <h3 className="text-lg font-black">Got something inspiring?</h3>
+                <h3 className="font-display text-lg font-extrabold tracking-[-0.02em] text-foreground sm:text-xl">
+                  Got something worth hanging?
+                </h3>
 
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Share your creativity with the community.
+                  Add a frame to the collection.
                 </p>
               </div>
             </div>
 
             <Link
               to="/create"
-              className="flex shrink-0 items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-1 hover:bg-accent-hover"
+              className="inline-flex h-12 shrink-0 items-center gap-2.5 rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-accent-hover"
             >
               Create a pin
-              <ArrowRight size={17} />
+              <ArrowRight size={15} strokeWidth={2} aria-hidden="true" />
             </Link>
           </section>
         </div>
-      </main>
+      </div>
     );
   }
 
   // SEARCH RESULTS
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
+    <div className="bg-background text-foreground">
+      <div className="mx-auto max-w-[1440px] py-6 sm:py-10">
         <Link
           to="/explore"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition hover:text-accent"
+          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowRight size={16} className="rotate-180" />
+          <ArrowRight
+            size={14}
+            strokeWidth={2}
+            className="rotate-180"
+            aria-hidden="true"
+          />
           Back to explore
         </Link>
 
-        <section className="mb-9 mt-8">
-          <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-widest text-accent">
-            <Search size={15} />
-            SEARCH DISCOVERY
+        <section className="mb-8 mt-7 border-b border-border pb-6">
+          <div className="mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-subtle-foreground">
+            <Search size={14} strokeWidth={1.8} aria-hidden="true" />
+            Search Results
           </div>
 
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div>
-              <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
+              <h1 className="font-display text-4xl font-extrabold tracking-[-0.04em] text-foreground sm:text-5xl">
                 {q}
-                <span className="text-accent">.</span>
+                <span className="text-subtle-foreground">.</span>
               </h1>
 
-              <p className="mt-3 text-sm text-muted-foreground">
-                Discover inspiration around "{q}"
+              <p className="mt-2.5 text-sm text-muted-foreground">
+                Showing visual matches for "{q}"
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => setParams({})}
-              className="flex items-center gap-2 rounded-full border border-border px-4 py-2.5 text-xs font-bold transition hover:border-accent hover:text-accent"
+              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
             >
-              <X size={14} />
+              <X size={14} strokeWidth={2} aria-hidden="true" />
               Clear search
             </button>
           </div>
@@ -406,15 +437,31 @@ const Explore = () => {
         {searchLoading ? (
           <PinGridSkeleton />
         ) : error ? (
-          <div className="rounded-2xl bg-red-50 p-8 text-center text-sm font-medium text-red-600">
-            {error}
+          <div
+            role="alert"
+            className="flex flex-col items-center justify-center rounded-[var(--radius-control)] border border-foreground border-t-4 bg-background px-6 py-12 text-center"
+          >
+            <div className="mb-5">
+              <BrandLockup size="sm" />
+            </div>
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] bg-foreground text-background">
+              <AlertCircle size={20} strokeWidth={2} aria-hidden="true" />
+            </div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground">
+              Search Error
+            </p>
+            <p className="mt-2 max-w-md text-sm font-medium text-muted-foreground">
+              {error}
+            </p>
           </div>
         ) : results.length > 0 ? (
           <>
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Inspired by your search</h2>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-foreground">
+                Matches
+              </h2>
 
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-subtle-foreground">
                 {results.length} {results.length === 1 ? "pin" : "pins"}
               </span>
             </div>
@@ -422,28 +469,33 @@ const Explore = () => {
             <PinGrid pins={results} />
           </>
         ) : (
-          <div className="flex min-h-87.5 flex-col items-center justify-center rounded-[28px] border border-dashed border-border bg-[#fafafa] px-5 text-center">
-            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-accent-soft text-accent">
-              <Search size={30} />
+          <div className="flex min-h-88 flex-col items-center justify-center rounded-[var(--radius-card)] border border-dashed border-foreground/30 bg-surface px-5 py-12 text-center">
+            <div className="mb-6">
+              <BrandLockup size="sm" />
             </div>
 
-            <h2 className="text-xl font-black">Nothing here just yet.</h2>
+            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-[var(--radius-control)] border border-border bg-background text-foreground">
+              <Search size={24} strokeWidth={1.8} aria-hidden="true" />
+            </div>
 
-            <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-              We couldn't find any pins matching "{q}". Try another search or
-              explore a different vibe.
+            <h2 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-foreground">
+              Nothing on the wall yet.
+            </h2>
+
+            <p className="mt-2.5 max-w-sm text-sm leading-6 text-muted-foreground">
+              No pins matched "{q}". Try another word or pick a mood below.
             </p>
 
             <Link
               to="/explore"
-              className="mt-6 rounded-full bg-accent px-6 py-3 text-sm font-bold text-white transition hover:bg-accent-hover"
+              className="mt-7 inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-accent-hover"
             >
               Explore categories
             </Link>
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 };
 
