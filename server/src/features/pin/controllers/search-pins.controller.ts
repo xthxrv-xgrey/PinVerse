@@ -2,11 +2,14 @@ import type { Request, Response } from 'express';
 import ApiError from '#core/errors/ApiError.js';
 import { pinService } from '../services/pin.service.js';
 import { sendResponse } from '#utils/response/sendResponse.util.js';
+import { searchPinsQuerySchema } from '../schemas/pin.schema.js';
 
 export const searchPins = async (req: Request, res: Response) => {
-  const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-  if (!q || q.length > 200) throw new ApiError(400, 'Query must be 1-200 characters');
+  const query = searchPinsQuerySchema.safeParse(req.query);
+  if (!query.success) {
+    throw new ApiError(400, query.error.issues[0]?.message ?? 'Query must be 1-200 characters');
+  }
 
-  const pins = await pinService.search(q);
+  const pins = await pinService.search(query.data.q);
   sendResponse(res, 200, { pins });
 };

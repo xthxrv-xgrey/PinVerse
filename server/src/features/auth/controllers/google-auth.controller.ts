@@ -15,11 +15,18 @@ export const googleAuthController = async (req: Request, res: Response): Promise
     throw new ApiError(401, 'Google authentication failed');
   }
 
-  const email = googleUser.emails?.[0]?.value;
+  const primaryEmail = googleUser.emails?.[0];
+  const email = primaryEmail?.value;
 
   if (!email) {
     throw new ApiError(400, 'Google account email not found');
   }
+
+  if (primaryEmail.verified !== true) {
+    throw new ApiError(403, 'Google account email is not verified');
+  }
+
+  const trimmedName = (googleUser.displayName ?? '').trim().slice(0, 60);
 
   let user = await userDao.findByEmail(email);
 
@@ -27,7 +34,7 @@ export const googleAuthController = async (req: Request, res: Response): Promise
     user = await withUniqueUsername((username) =>
       userDao.createGoogleUser({
         username,
-        fullname: googleUser.displayName,
+        fullname: trimmedName || username,
         email,
         googleId: googleUser.id,
         picture: googleUser.photos?.[0]?.value ?? '',

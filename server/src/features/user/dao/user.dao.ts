@@ -25,6 +25,7 @@ export const userDao = {
   createGoogleUser: async (data: CreateGoogleUserDTO) =>
     await UserModel.create({
       name: data.fullname,
+      username: data.username,
       email: data.email,
       googleId: data.googleId,
       avatar: data.picture,

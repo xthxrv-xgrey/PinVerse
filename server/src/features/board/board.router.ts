@@ -23,8 +23,8 @@ import {
 const router = Router();
 
 router.post('/boards', authMiddleware, asyncHandler(createBoard));
-router.patch('/boards:boardId', authMiddleware, asyncHandler(updateBoard));
-router.delete('/boards:boardId', authMiddleware, asyncHandler(deleteBoard));
+router.patch('/boards/:boardId', authMiddleware, asyncHandler(updateBoard));
+router.delete('/boards/:boardId', authMiddleware, asyncHandler(deleteBoard));
 router.put('/boards/:boardId/pins/:pinId', authMiddleware, asyncHandler(savePinInBoard));
 router.delete('/boards/:boardId/pins/:pinId', authMiddleware, asyncHandler(deletePinInBoard));
 

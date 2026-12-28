@@ -1,5 +1,7 @@
+import mongoose, { Types } from 'mongoose';
 import { PinModel } from '../models/pin.model.js';
-import { Types } from 'mongoose';
+import { BoardModel } from '#features/board/models/board.model.js';
+import { BoardPinModel } from '#features/board/models/board-pin.model.js';
 
 type NewPin = {
   userId: string;
@@ -62,5 +64,23 @@ export const pinDao = {
       { $project: { embedding: 0 } },
     ]),
 
-  deleteOwned: (id: string, userId: string) => PinModel.findOneAndDelete({ _id: id, userId }),
+  deleteOwned: (id: string, userId: string) =>
+    mongoose.connection.transaction(async (session) => {
+      const pin = await PinModel.findOneAndDelete({ _id: id, userId }, { session });
+      if (!pin) return null;
+
+      const boardPins = await BoardPinModel.find({ pinId: id }, { boardId: 1 }, { session }).lean();
+
+      if (boardPins.length > 0) {
+        const boardIds = boardPins.map((bp) => bp.boardId);
+        await BoardModel.updateMany(
+          { _id: { $in: boardIds }, pinCount: { $gt: 0 } },
+          { $inc: { pinCount: -1 } },
+          { session }
+        );
+        await BoardPinModel.deleteMany({ pinId: id }, { session });
+      }
+
+      return pin;
+    }),
 };

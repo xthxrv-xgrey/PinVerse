@@ -360,6 +360,9 @@ const Header = () => {
                     <p className="truncate font-display text-sm font-bold tracking-tight text-foreground">
                       {user.name}
                     </p>
+                    <p className="mt-0.5 truncate text-xs font-medium text-muted-foreground">
+                      @{user.username}
+                    </p>
                     <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-subtle-foreground">
                       Good eye. Keep it.
                     </p>

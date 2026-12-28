@@ -3,6 +3,7 @@ import { api } from "@/libs/axios";
 export interface AuthUser {
   _id: string;
   name: string;
+  username: string;
   email: string;
   avatar: string;
   bio: string;

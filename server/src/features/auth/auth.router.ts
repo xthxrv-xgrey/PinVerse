@@ -8,6 +8,7 @@ import { authMiddleware } from '#core/middlewares/auth.middleware.js';
 import { checkOrigin } from '#core/middlewares/checkOrigin.js';
 import { googleProfileMiddleware } from '#core/middlewares/google-profile.middleware.js';
 import passport from '#features/auth/config/passport.config.js';
+import { oauthCallbackQuerySchema } from './schemas/auth.schema.js';
 
 // Controllers
 import {
@@ -44,7 +45,8 @@ const verifyOAuthState: RequestHandler = (req, res, next) => {
   const expected = req.cookies?.oauthState;
   res.clearCookie('oauthState', oauthStateCookie);
 
-  if (!expected || req.query.state !== expected) {
+  const query = oauthCallbackQuerySchema.safeParse(req.query);
+  if (!expected || !query.success || query.data.state !== expected) {
     throw new ApiError(403, 'Invalid OAuth state');
   }
   next();

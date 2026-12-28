@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
 const Settings = () => {
-  const { logout, isLoading } = useAuth();
+  const { user, logout, isLoading } = useAuth();
 
   const handleLogout = async () => {
     try {
@@ -24,7 +24,8 @@ const Settings = () => {
           Settings
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          Manage your session on this device.
+          Manage your session on this device
+          {user ? ` · @${user.username}` : ""}.
         </p>
       </header>
 

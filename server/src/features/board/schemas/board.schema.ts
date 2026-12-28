@@ -33,6 +33,6 @@ export const updateBoardSchema = z
 
 export type UpdateBoardInput = z.infer<typeof updateBoardSchema>;
 
-export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
+export { objectIdSchema } from '#core/schemas/objectId.schema.js';
 
 export type CreateBoardInput = z.infer<typeof createBoardSchema>;
