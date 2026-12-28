@@ -9,11 +9,11 @@ import {
 import { useNavigate } from "react-router";
 import { usePins } from "@/features/pins/hooks/usePins";
 import {
+  AlertCircle,
   ImagePlus,
   Upload,
   X,
   ArrowUpRight,
-  Sparkles,
   CheckCircle2,
   Image as ImageIcon,
   Loader2,
@@ -91,55 +91,55 @@ const CreatePin = () => {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      {/* Ambient background */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 right-0 h-96 w-96 rounded-full bg-red-100/50 blur-[120px]" />
-        <div className="absolute bottom-0 left-0 h-80 w-80 rounded-full bg-orange-100/40 blur-[120px]" />
-      </div>
-
-      <div className="relative mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-16">
+    <div className="bg-background text-foreground">
+      <div className="mx-auto max-w-6xl py-8 sm:py-12 lg:py-14">
         {/* Header */}
-        <header className="mb-10 flex items-center justify-between">
+        <header className="mb-10 flex items-end justify-between border-b border-border pb-6">
           <div>
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-accent">
-              <Sparkles size={16} />
-              YOUR CREATIVE SPACE
-            </div>
+            <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-subtle-foreground">
+              Studio — Upload
+            </p>
 
-            <h1 className="text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-              Create something
-              <span className="block text-accent">beautiful.</span>
+            <h1 className="font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] text-foreground sm:text-5xl lg:text-6xl">
+              Pin something
+              <span className="block text-subtle-foreground">
+                worth keeping.
+              </span>
             </h1>
 
             <p className="mt-4 max-w-lg text-sm leading-6 text-muted-foreground sm:text-base">
-              Every great idea deserves a place to live. Upload your inspiration
-              and share it with the world.
+              Drop a sharp frame, give it a title if it wants one, and hang it
+              on the wall.
             </p>
           </div>
 
-          <div className="hidden h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent sm:flex">
-            <ImagePlus size={27} />
+          <div
+            aria-hidden="true"
+            className="hidden h-12 w-12 items-center justify-center rounded-[var(--radius-control)] border border-foreground bg-foreground text-background sm:flex"
+          >
+            <ImagePlus size={22} strokeWidth={1.8} />
           </div>
         </header>
 
         {/* Main editor */}
         <form
           onSubmit={submit}
-          className="grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr]"
+          className="grid items-start gap-7 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8"
         >
           {/* Upload panel */}
-          <section className="rounded-[28px] border border-border bg-white/80 p-3 shadow-[0_20px_70px_-35px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:p-5">
-            <div className="mb-4 flex items-center justify-between px-2 pt-2">
+          <section className="rounded-[var(--radius-card)] border border-border bg-background p-4 sm:p-6">
+            <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold">Your masterpiece</h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Upload an image to get started
+                <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-foreground">
+                  Your frame
+                </h2>
+                <p className="mt-0.5 text-xs text-subtle-foreground">
+                  JPG, PNG, or WebP up to 10 MB
                 </p>
               </div>
 
-              <span className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-bold text-accent">
-                STEP 01
+              <span className="rounded-[var(--radius-control)] border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">
+                01
               </span>
             </div>
 
@@ -151,14 +151,13 @@ const CreatePin = () => {
               onDragLeave={() => setDragging(false)}
               onDrop={handleDrop}
               onClick={() => !preview && inputRef.current?.click()}
-              className={`relative flex min-h-100 cursor-pointer items-center justify-center overflow-hidden rounded-[22px] border-2 border-dashed transition-all duration-300 sm:min-h-125
-                ${
-                  dragging
-                    ? "scale-[0.99] border-accent bg-accent-soft"
-                    : preview
-                      ? "border-transparent bg-zinc-100"
-                      : "border-zinc-200 bg-[#fafafa] hover:border-accent/50 hover:bg-accent-soft/30"
-                }`}
+              className={`relative flex min-h-96 cursor-pointer items-center justify-center overflow-hidden rounded-[var(--radius-card)] border border-dashed transition-colors duration-150 sm:min-h-[480px] ${
+                dragging
+                  ? "border-2 border-foreground bg-secondary"
+                  : preview
+                    ? "border-transparent bg-surface"
+                    : "border-foreground/30 bg-surface hover:border-foreground hover:bg-secondary/70"
+              }`}
             >
               <input
                 ref={inputRef}
@@ -176,9 +175,9 @@ const CreatePin = () => {
                     className="absolute inset-0 h-full w-full object-contain"
                   />
 
-                  <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/90 px-3 py-2 text-xs font-semibold shadow-lg backdrop-blur">
-                    <CheckCircle2 size={15} className="text-green-600" />
-                    Image ready
+                  <div className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-[var(--radius-control)] bg-foreground px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-background">
+                    <CheckCircle2 size={13} strokeWidth={2} aria-hidden="true" />
+                    Ready
                   </div>
 
                   <button
@@ -187,10 +186,10 @@ const CreatePin = () => {
                       e.stopPropagation();
                       removeImage();
                     }}
-                    className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-zinc-700 shadow-lg transition hover:bg-red-50 hover:text-accent"
+                    className="absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] border border-foreground bg-background text-foreground transition-colors hover:bg-foreground hover:text-background"
                     aria-label="Remove image"
                   >
-                    <X size={19} />
+                    <X size={17} strokeWidth={2} aria-hidden="true" />
                   </button>
 
                   <button
@@ -199,83 +198,104 @@ const CreatePin = () => {
                       e.stopPropagation();
                       inputRef.current?.click();
                     }}
-                    className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-white px-4 py-3 text-xs font-bold shadow-lg transition hover:bg-accent hover:text-white"
+                    className="absolute bottom-3.5 right-3.5 inline-flex h-9 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
                   >
-                    <ImageIcon size={15} />
+                    <ImageIcon size={14} strokeWidth={1.8} aria-hidden="true" />
                     Change image
                   </button>
                 </>
               ) : (
                 <div className="flex max-w-xs flex-col items-center px-6 text-center">
                   <div
-                    className={`mb-7 flex h-24 w-24 items-center justify-center rounded-[28px] bg-white shadow-xl shadow-zinc-200/60 transition-transform ${dragging ? "scale-110 -rotate-6" : ""}`}
+                    className={`mb-6 flex h-16 w-16 items-center justify-center rounded-[var(--radius-control)] border border-foreground bg-background text-foreground transition-transform duration-150 ${
+                      dragging ? "scale-105" : ""
+                    }`}
                   >
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-                      <Upload size={29} strokeWidth={1.8} />
-                    </div>
+                    <Upload size={24} strokeWidth={1.8} aria-hidden="true" />
                   </div>
 
-                  <h3 className="text-xl font-bold tracking-tight">
-                    {dragging
-                      ? "Drop it like it's hot!"
-                      : "Bring your vision to life"}
+                  <h3 className="font-display text-xl font-bold tracking-[-0.02em] text-foreground">
+                    {dragging ? "Drop it right here." : "Drop your image."}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                    Drag and drop your image here, or browse files from your
-                    device.
+                  <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
+                    Drag a file onto the mat, or browse from your device.
                   </p>
 
-                  <span className="mt-7 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-bold text-white shadow-lg shadow-red-200 transition hover:-translate-y-0.5 hover:bg-accent-hover">
-                    <ImagePlus size={17} />
+                  <span className="mt-7 inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-5 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-accent-hover">
+                    <ImagePlus size={15} strokeWidth={2} aria-hidden="true" />
                     Choose an image
                   </span>
 
-                  <div className="mt-8 flex items-center gap-3 text-[11px] font-medium text-zinc-400">
+                  <div className="mt-7 flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-subtle-foreground">
                     <span>JPG</span>
-                    <span className="h-1 w-1 rounded-full bg-zinc-300" />
+                    <span aria-hidden="true">·</span>
                     <span>PNG</span>
-                    <span className="h-1 w-1 rounded-full bg-zinc-300" />
+                    <span aria-hidden="true">·</span>
                     <span>WEBP</span>
-                    <span className="h-1 w-1 rounded-full bg-zinc-300" />
-                    <span>MAX 10 MB</span>
+                    <span aria-hidden="true">·</span>
+                    <span>10 MB</span>
                   </div>
                 </div>
               )}
             </div>
 
             {error && (
-              <div className="mt-4 flex items-center gap-2 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
-                <X size={17} />
-                {error}
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2.5 rounded-[var(--radius-control)] border border-foreground border-l-4 bg-background px-4 py-3 text-sm text-foreground"
+              >
+                <AlertCircle
+                  size={17}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0"
+                />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em]">
+                    Upload error
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+                    {error}
+                  </p>
+                </div>
               </div>
             )}
           </section>
 
           {/* Details panel */}
-          <section className="lg:sticky lg:top-8">
-            <div className="rounded-[28px] border border-border bg-white/85 p-6 shadow-[0_20px_70px_-35px_rgba(0,0,0,0.15)] backdrop-blur-xl sm:p-8">
-              <div className="mb-8">
-                <span className="text-xs font-bold tracking-[0.18em] text-accent">
-                  MAKE IT YOURS
+          <section className="lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]">
+            <div className="rounded-[var(--radius-card)] border border-border bg-background p-6 sm:p-8">
+              <div className="mb-7 flex items-start justify-between border-b border-border pb-5">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-subtle-foreground">
+                    Metadata
+                  </span>
+
+                  <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-[-0.03em] text-foreground">
+                    Pin details
+                  </h2>
+
+                  <p className="mt-1.5 text-sm text-muted-foreground">
+                    Give it a name. Short works best.
+                  </p>
+                </div>
+
+                <span className="rounded-[var(--radius-control)] border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-foreground">
+                  02
                 </span>
-
-                <h2 className="mt-2 text-2xl font-black tracking-tight">
-                  Pin details
-                </h2>
-
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  Give your creation a name. Make it memorable.
-                </p>
               </div>
 
               <div className="space-y-6">
                 <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <label htmlFor="pin-title" className="text-sm font-bold">
+                  <div className="mb-2.5 flex items-center justify-between">
+                    <label
+                      htmlFor="pin-title"
+                      className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground"
+                    >
                       Pin title
                     </label>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-[11px] uppercase tracking-[0.12em] text-subtle-foreground">
                       Optional
                     </span>
                   </div>
@@ -285,41 +305,47 @@ const CreatePin = () => {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     maxLength={100}
-                    placeholder="Give your pin a name..."
-                    className="w-full rounded-2xl border border-border bg-[#fafafa] px-4 py-4 text-sm outline-none transition placeholder:text-zinc-400 focus:border-accent focus:bg-white focus:ring-4 focus:ring-accent/10"
+                    placeholder="Name this frame..."
+                    className="h-12 w-full rounded-[var(--radius-control)] border border-border bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors placeholder:text-subtle-foreground focus:border-foreground focus:bg-background"
                   />
 
-                  <div className="mt-2 text-right text-[11px] text-muted-foreground">
+                  <div className="mt-2 text-right text-[11px] tabular-nums text-subtle-foreground">
                     {title.length}/100
                   </div>
                 </div>
 
                 {/* Preview summary */}
-                <div className="rounded-2xl bg-surface p-4">
+                <div className="rounded-[var(--radius-control)] border border-border bg-surface p-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-accent">
-                      <ImageIcon size={20} />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-border bg-background text-foreground">
+                      <ImageIcon size={18} strokeWidth={1.8} aria-hidden="true" />
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-bold">Image details</p>
-                      <p className="mt-1 truncate text-xs text-muted-foreground">
+                      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground">
+                        Selected file
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {file ? file.name : "No image selected yet"}
                       </p>
                     </div>
 
                     {file && (
                       <CheckCircle2
-                        size={19}
-                        className="shrink-0 text-green-600"
+                        size={18}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                        className="shrink-0 text-foreground"
                       />
                     )}
                   </div>
 
                   {file && (
-                    <div className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
+                    <div className="mt-3 border-t border-border pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] tabular-nums text-subtle-foreground">
                       {(file.size / (1024 * 1024)).toFixed(2)} MB
-                      <span className="mx-2">·</span>
+                      <span className="mx-2" aria-hidden="true">
+                        ·
+                      </span>
                       {file.type.split("/")[1].toUpperCase()}
                     </div>
                   )}
@@ -329,41 +355,39 @@ const CreatePin = () => {
                 <button
                   type="submit"
                   disabled={!file || saving}
-                  className="group flex w-full items-center justify-center gap-3 rounded-full bg-accent px-6 py-4 text-sm font-bold text-white shadow-xl shadow-red-200/50 transition-all duration-300 hover:-translate-y-1 hover:bg-accent-hover hover:shadow-2xl hover:shadow-red-200/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-y-0"
+                  className="group flex h-12 w-full items-center justify-center gap-2.5 rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.16em] text-background transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary disabled:text-subtle-foreground"
                 >
                   {saving ? (
                     <>
-                      <Loader2 size={18} className="animate-spin" />
-                      Publishing your pin...
+                      <Loader2
+                        size={16}
+                        className="animate-spin"
+                        aria-hidden="true"
+                      />
+                      Publishing…
                     </>
                   ) : (
                     <>
                       Create your pin
                       <ArrowUpRight
-                        size={19}
-                        className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                        size={16}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                        className="transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                       />
                     </>
                   )}
                 </button>
 
-                <p className="text-center text-xs leading-5 text-muted-foreground">
-                  Your creativity deserves to be seen.
-                  <br />
-                  Ready to share something amazing?
+                <p className="text-center text-xs leading-5 text-subtle-foreground">
+                  Good eye. Keep it on the wall.
                 </p>
               </div>
-            </div>
-
-            {/* Bottom decoration */}
-            <div className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-muted-foreground">
-              <Sparkles size={14} className="text-accent" />
-              Made for people who love beautiful things.
             </div>
           </section>
         </form>
       </div>
-    </main>
+    </div>
   );
 };
 
