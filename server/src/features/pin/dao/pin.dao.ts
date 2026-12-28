@@ -13,6 +13,25 @@ type NewPin = {
 };
 
 const SEARCH_LIMIT = 20;
+const VECTOR_CANDIDATES = 200;
+
+const findByVector = (queryVector: number[], limit = SEARCH_LIMIT) =>
+  PinModel.aggregate([
+    {
+      $vectorSearch: {
+        index: 'pin_vector',
+        path: 'embedding',
+        queryVector,
+        numCandidates: VECTOR_CANDIDATES,
+        limit,
+      },
+    },
+    {
+      $project: {
+        embedding: 0,
+      },
+    },
+  ]);
 
 export const pinDao = {
   create: (data: NewPin) => PinModel.create(data),
@@ -34,13 +53,21 @@ export const pinDao = {
           index: 'pin_vector',
           path: 'embedding',
           queryVector,
-          numCandidates: 200,
-          limit: limit + 1, // the pin itself will be among the results
+          numCandidates: VECTOR_CANDIDATES,
+          limit: limit + 1,
         },
       },
-      { $match: { _id: { $ne: new Types.ObjectId(id) } } },
+      {
+        $match: {
+          _id: { $ne: new Types.ObjectId(id) },
+        },
+      },
       { $limit: limit },
-      { $project: { embedding: 0 } },
+      {
+        $project: {
+          embedding: 0,
+        },
+      },
     ]),
 
   setEmbedding: (id: string, embedding: number[]) =>
@@ -49,35 +76,27 @@ export const pinDao = {
   setEmbeddingFailed: (id: string) =>
     PinModel.updateOne({ _id: id }, { embeddingStatus: 'failed' }),
 
-  search: (queryVector: number[]) =>
-    PinModel.aggregate([
-      {
-        $vectorSearch: {
-          index: 'pin_vector',
-          path: 'embedding',
-          queryVector,
-          numCandidates: 200,
-          limit: SEARCH_LIMIT,
-        },
-      },
-      // select: false doesn't apply to aggregate, so hide it here
-      { $project: { embedding: 0 } },
-    ]),
+  search: (queryVector: number[]) => findByVector(queryVector),
+
+  searchByImage: (imageVector: number[]) => findByVector(imageVector),
 
   deleteOwned: (id: string, userId: string) =>
     mongoose.connection.transaction(async (session) => {
       const pin = await PinModel.findOneAndDelete({ _id: id, userId }, { session });
+
       if (!pin) return null;
 
       const boardPins = await BoardPinModel.find({ pinId: id }, { boardId: 1 }, { session }).lean();
 
       if (boardPins.length > 0) {
         const boardIds = boardPins.map((bp) => bp.boardId);
+
         await BoardModel.updateMany(
           { _id: { $in: boardIds }, pinCount: { $gt: 0 } },
           { $inc: { pinCount: -1 } },
           { session }
         );
+
         await BoardPinModel.deleteMany({ pinId: id }, { session });
       }
 

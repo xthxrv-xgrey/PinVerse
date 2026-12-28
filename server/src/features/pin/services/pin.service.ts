@@ -1,6 +1,11 @@
 import ApiError from '#core/errors/ApiError.js';
 import { uploadImage, deleteImage } from '#core/services/storage.service.js';
-import { embedPin, embedQuery } from '#core/services/embedding.service.js';
+import {
+  embedPin,
+  embedQuery,
+  embedSearchImage,
+  generateImageTitle,
+} from '#core/services/embedding.service.js';
 import { pinDao } from '../dao/pin.dao.js';
 
 const PAGE_SIZE = 20;
@@ -42,6 +47,10 @@ export const pinService = {
     return { pins, nextCursor };
   },
 
+  async generateTitle(buffer: Buffer, mimeType: string) {
+    return generateImageTitle(buffer, mimeType);
+  },
+
   async similar(id: string) {
     const pin = await pinDao.findEmbedding(id);
     if (!pin) throw new ApiError(404, 'Pin not found');
@@ -51,6 +60,11 @@ export const pinService = {
 
   async search(query: string) {
     return pinDao.search(await embedQuery(query));
+  },
+
+  async searchByImage(buffer: Buffer, mimeType: string) {
+    const embedding = await embedSearchImage(buffer, mimeType);
+    return pinDao.searchByImage(embedding);
   },
 
   async remove(id: string, userId: string) {

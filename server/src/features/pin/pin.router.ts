@@ -9,14 +9,27 @@ import {
   deletePin,
   searchPins,
   similarPins,
+  searchPinsByImage,
+  generatePinTitle,
 } from './controllers/index.controller.js';
 
 const router = Router();
 
+// Feed
 router.get('/', asyncHandler(getFeed));
+
+// Search
 router.get('/search', asyncHandler(searchPins));
+router.post('/search/image', uploadSingleImage, asyncHandler(searchPinsByImage));
+
+// AI utilities
+router.post('/generate-title', uploadSingleImage, asyncHandler(generatePinTitle));
+
+// Pin operations
 router.get('/:id/similar', asyncHandler(similarPins));
 router.get('/:id', asyncHandler(getPin));
+
+// Protected operations
 router.post('/', authMiddleware, uploadSingleImage, asyncHandler(createPin));
 router.delete('/:id', authMiddleware, asyncHandler(deletePin));
 

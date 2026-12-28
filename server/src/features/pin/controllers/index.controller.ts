@@ -1,6 +1,17 @@
-export { createPin } from './create-pin.controller.js';
-export { getPin } from './get-pin.controller.js';
+// Feed
 export { getFeed } from './get-feed.controller.js';
-export { deletePin } from './delete-pin.controller.js';
-export { similarPins } from './similar-pins.controller.js';
+
+// Search
 export { searchPins } from './search-pins.controller.js';
+export { searchPinsByImage } from './search-pins-by-image.controller.js';
+
+// AI utilities
+export { generatePinTitle } from './generate-pin-title.controller.js';
+
+// Pin operations
+export { getPin } from './get-pin.controller.js';
+export { similarPins } from './similar-pins.controller.js';
+
+// Mutations
+export { createPin } from './create-pin.controller.js';
+export { deletePin } from './delete-pin.controller.js';

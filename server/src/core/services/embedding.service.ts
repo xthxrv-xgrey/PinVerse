@@ -32,3 +32,49 @@ export async function embedPin(publicId: string, title: string) {
 }
 
 export const embedQuery = (q: string) => embed(`task: search result | query: ${q}`);
+
+export async function embedSearchImage(buffer: Buffer, mimeType: string) {
+  const data = buffer.toString('base64');
+
+  const image = {
+    inlineData: {
+      mimeType,
+      data,
+    },
+  };
+
+  return embed([image]);
+}
+
+export async function generateImageTitle(buffer: Buffer, mimeType: string): Promise<string> {
+  const data = buffer.toString('base64');
+
+  const response = await ai.models.generateContent({
+    model: 'gemini-2.5-flash',
+    contents: [
+      {
+        inlineData: {
+          mimeType,
+          data,
+        },
+      },
+      `Generate a Pinterest-style title for this image.
+
+      Rules:
+      - Describe the main subject of the image.
+      - Make it descriptive, natural, and appealing.
+      - Keep it between 3 and 10 words.
+      - Do not use hashtags.
+      - Do not add explanations or quotation marks.
+      - Return only the title.`,
+    ],
+  });
+
+  const title = response.text?.trim();
+
+  if (!title) {
+    throw new Error('Could not generate image title');
+  }
+
+  return title.replace(/^["']|["']$/g, '').slice(0, 200);
+}
