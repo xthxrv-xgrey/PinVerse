@@ -84,4 +84,38 @@ export const boardDao = {
 
     return status;
   },
+
+  findMine: async (userId: string, pinId?: string) => {
+    const boards = await BoardModel.find({ userId }).sort({ updatedAt: -1 }).lean();
+    if (!pinId) return boards;
+
+    const saved = await BoardPinModel.find({ userId, pinId }).select('boardId').lean();
+    const savedIds = new Set(saved.map((item) => item.boardId.toString()));
+
+    return boards.map((board) => ({ ...board, hasPin: savedIds.has(board._id.toString()) }));
+  },
+
+  findVisible: (boardId: string, viewerId?: string) =>
+    BoardModel.findOne({
+      _id: boardId,
+      $or: [{ isPrivate: false }, ...(viewerId ? [{ userId: viewerId }] : [])],
+    }).lean(),
+
+  findPins: async (boardId: string, limit: number, cursor?: string) => {
+    const items = await BoardPinModel.find({
+      boardId,
+      ...(cursor ? { _id: { $lt: cursor } } : {}),
+    })
+      .sort({ _id: -1 })
+      .limit(limit + 1)
+      .populate('pinId')
+      .lean();
+
+    const page = items.slice(0, limit);
+
+    return {
+      pins: page.map((item) => item.pinId).filter(Boolean),
+      nextCursor: items.length > limit ? page.at(-1)!._id.toString() : null,
+    };
+  },
 };

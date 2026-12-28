@@ -18,7 +18,7 @@ import type { AppDispatch, RootState } from "@/app/store";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { logoutAll, logoutUser } from "@/features/auth/state/authAction";
 
-const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/);
+const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 type SpeechResult = {
   readonly isFinal: boolean;

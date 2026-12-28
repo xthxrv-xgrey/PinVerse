@@ -44,7 +44,7 @@ app.get('/health', (_req: Request, res: Response) => {
 // API routes
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/pins', pinRouter);
-app.use('/api/v1', boardRouter);
+app.use('/api/v1/boards', boardRouter);
 
 // Handle undefined routes (404)
 app.use((_req: Request, _res: Response, next: NextFunction) => {
