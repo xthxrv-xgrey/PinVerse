@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowLeft,
@@ -108,8 +109,9 @@ const PinDetails = () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopiedId(current._id);
+      toast.success("Link copied");
     } catch {
-      alert("Could not copy the link.");
+      toast.error("Couldn't copy link");
     }
   };
 
@@ -117,9 +119,10 @@ const PinDetails = () => {
     if (!confirm("Delete this pin?")) return;
     try {
       await removePin(current._id);
+      toast.success("Pin deleted");
       navigate("/", { replace: true });
     } catch {
-      alert("Could not delete the pin.");
+      toast.error("Couldn't delete pin. Try again.");
     }
   };
 

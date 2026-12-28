@@ -7,6 +7,7 @@ import {
   type FormEvent,
 } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 import { usePins } from "@/features/pins/hooks/usePins";
 import {
   AlertCircle,
@@ -84,6 +85,7 @@ const CreatePin = () => {
     try {
       setError("");
       const pin = await addPin(form);
+      toast.success("Pin published");
       navigate(`/pin/${pin._id}`);
     } catch {
       setError("Something went wrong. Please try again.");

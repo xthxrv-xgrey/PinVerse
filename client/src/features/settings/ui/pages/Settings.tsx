@@ -1,4 +1,5 @@
 import { LogOut } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 
 const Settings = () => {
@@ -7,8 +8,9 @@ const Settings = () => {
   const handleLogout = async () => {
     try {
       await logout().unwrap();
+      toast.success("Logged out");
     } catch {
-      alert("Logout failed. Please try again.");
+      toast.error("Couldn't log out. Try again.");
     }
   };
 

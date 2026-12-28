@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 import {
   AlertCircle,
   CircleUserRound,
@@ -156,10 +157,12 @@ const Header = () => {
   const logout = async (everywhere: boolean) => {
     try {
       await dispatch(everywhere ? logoutAll() : logoutUser()).unwrap();
-
+      toast.success(
+        everywhere ? "Logged out of all devices" : "Logged out",
+      );
       setMenuOpen(false);
     } catch {
-      alert("Logout failed. Please try again.");
+      toast.error("Couldn't log out. Try again.");
     }
   };
 
