@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #141416;
+  --color-surface: #f5f5f4;
+  --color-secondary: #f4f4f5;
+  --color-muted-foreground: #71717a;
+  --color-border: #e4e4e7;
+  --color-hover: #ececee;
+  /* --color-accent: #141416; */
+  --color-accent: #d91e2a;
+  /* --color-accent-hover: #2e2e32; */
+  --color-accent-hover: #b91822;
+  --color-accent-foreground: #ffffff;
+  --color-accent-soft: #fef2f2;
+  --color-destructive: #dc2626;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f4f4f5 25%, #e4e4e7 50%, #f4f4f5 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
