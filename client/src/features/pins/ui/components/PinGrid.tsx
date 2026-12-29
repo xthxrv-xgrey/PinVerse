@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import type { Pin } from "@/features/pins/api/pins.api";
 import { useColumnCount } from "@/features/pins/hooks/useColumnCount";
@@ -7,6 +7,7 @@ import PinCard from "./PinCard";
 
 interface PinGridProps {
   pins: Pin[];
+  renderPinAction?: (pin: Pin) => ReactNode;
 }
 
 function getPinRatio(pin: Pin): number {
@@ -16,7 +17,7 @@ function getPinRatio(pin: Pin): number {
   return 1.25;
 }
 
-const PinGrid = ({ pins }: PinGridProps) => {
+const PinGrid = ({ pins, renderPinAction }: PinGridProps) => {
   const columnCount = useColumnCount();
 
   // Incremental shortest-column placement keeps earlier pins in the exact
@@ -47,9 +48,16 @@ const PinGrid = ({ pins }: PinGridProps) => {
     >
       {columns.map((column, colIndex) => (
         <div key={colIndex} className="flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
-          {column.map((pin) => (
-            <PinCard key={pin._id} pin={pin} />
-          ))}
+          {column.map((pin) =>
+            renderPinAction ? (
+              <div key={pin._id} className="group/tile relative">
+                <PinCard pin={pin} />
+                {renderPinAction(pin)}
+              </div>
+            ) : (
+              <PinCard key={pin._id} pin={pin} />
+            ),
+          )}
         </div>
       ))}
     </div>

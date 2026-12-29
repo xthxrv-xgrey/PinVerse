@@ -1,3 +1,4 @@
+import logger from '#config/logger.js';
 import ApiError from '#core/errors/ApiError.js';
 import { uploadImage, deleteImage } from '#core/services/storage.service.js';
 import {
@@ -15,8 +16,10 @@ const indexPin = async (id: string, publicId: string, title: string) => {
   try {
     await pinDao.setEmbedding(id, await embedPin(publicId, title));
   } catch (error) {
-    console.error(`Embedding failed for pin ${id}`, error);
-    await pinDao.setEmbeddingFailed(id).catch(console.error);
+    logger.error({ err: error, pinId: id }, 'Embedding failed for pin');
+    await pinDao.setEmbeddingFailed(id).catch((updateError) => {
+      logger.error({ err: updateError, pinId: id }, 'Failed to mark pin embedding as failed');
+    });
   }
 };
 

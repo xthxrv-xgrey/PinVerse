@@ -5,6 +5,7 @@ import {
   refreshAccessToken,
   StaleAuthError,
 } from "@/libs/axios";
+import { queryClient } from "@/libs/queryClient";
 import { authApi, type AuthUser } from "../api/auth.api";
 
 export type { AuthUser } from "../api/auth.api";
@@ -49,6 +50,7 @@ export const logoutUser = createAsyncThunk("auth/logout", async () => {
     await authApi.logout();
   } finally {
     advanceAuthEpoch();
+    queryClient.clear();
   }
 });
 
@@ -57,5 +59,6 @@ export const logoutAll = createAsyncThunk("auth/logoutAll", async () => {
     await authApi.logoutAll();
   } finally {
     advanceAuthEpoch();
+    queryClient.clear();
   }
 });
