@@ -112,9 +112,12 @@ export const refreshAccessToken = (): Promise<string> => {
     })
     .catch((err: unknown) => {
       if (!(err instanceof StaleAuthError) && requestEpoch === authEpoch) {
+        const hadSession = Boolean(store?.getState().auth.accessToken);
         advanceAuthEpoch();
         store?.dispatch({ type: "auth/clearAuth" });
-        queryClient.clear();
+        // Only wipe cached data if a user was actually signed in.
+        // resetQueries also refetches what's on screen.
+        if (hadSession) void queryClient.resetQueries();
       }
       throw err;
     })
@@ -125,46 +128,43 @@ export const refreshAccessToken = (): Promise<string> => {
   return refreshPromise;
 };
 
-api.interceptors.response.use(
-  undefined,
-  async (error: unknown) => {
-    if (!axios.isAxiosError(error)) {
-      return Promise.reject(error);
-    }
+api.interceptors.response.use(undefined, async (error: unknown) => {
+  if (!axios.isAxiosError(error)) {
+    return Promise.reject(error);
+  }
 
-    const axiosError = error as AxiosError;
-    const config = axiosError.config;
-    const skip =
-      !config ||
-      config._retry ||
-      config.skipAuthRefresh ||
-      isRefreshRequest(config.url);
+  const axiosError = error as AxiosError;
+  const config = axiosError.config;
+  const skip =
+    !config ||
+    config._retry ||
+    config.skipAuthRefresh ||
+    isRefreshRequest(config.url);
 
-    if (axiosError.response?.status !== 401 || skip) {
+  if (axiosError.response?.status !== 401 || skip) {
+    return Promise.reject(axiosError);
+  }
+
+  config._retry = true;
+  const requestEpoch = authEpoch;
+  const failedToken = extractBearerToken(config.headers);
+  const currentToken = store?.getState().auth.accessToken ?? null;
+
+  // If another request already refreshed the token after this request was sent,
+  // retry once with the newer token instead of rotating the refresh token again.
+  if (currentToken && failedToken && currentToken !== failedToken) {
+    return api(config);
+  }
+
+  try {
+    await refreshAccessToken();
+
+    if (requestEpoch !== authEpoch) {
       return Promise.reject(axiosError);
     }
 
-    config._retry = true;
-    const requestEpoch = authEpoch;
-    const failedToken = extractBearerToken(config.headers);
-    const currentToken = store?.getState().auth.accessToken ?? null;
-
-    // If another request already refreshed the token after this request was sent,
-    // retry once with the newer token instead of rotating the refresh token again.
-    if (currentToken && failedToken && currentToken !== failedToken) {
-      return api(config);
-    }
-
-    try {
-      await refreshAccessToken();
-
-      if (requestEpoch !== authEpoch) {
-        return Promise.reject(axiosError);
-      }
-
-      return api(config);
-    } catch {
-      return Promise.reject(axiosError);
-    }
-  },
-);
+    return api(config);
+  } catch {
+    return Promise.reject(axiosError);
+  }
+});
