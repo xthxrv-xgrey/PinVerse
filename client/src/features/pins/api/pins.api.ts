@@ -45,6 +45,16 @@ export const pinsApi = {
     return res.data.data.pins;
   },
 
+  searchByImage: async (file: File, signal?: AbortSignal): Promise<Pin[]> => {
+    const form = new FormData();
+    form.append("image", file);
+    const res = await api.post(`${BASE}/search/image`, form, {
+      timeout: 30_000,
+      signal,
+    });
+    return res.data.data.pins;
+  },
+
   create: async (form: FormData): Promise<Pin> => {
     const res = await api.post(BASE, form, { timeout: 60_000 });
     return res.data.data.pin;
