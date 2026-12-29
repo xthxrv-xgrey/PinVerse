@@ -1,9 +1,7 @@
 import {
-  Bell,
   BookmarkCheck,
   Compass,
   House,
-  MessagesCircle,
   Plus,
   Settings,
   type LucideIcon,
@@ -67,20 +65,6 @@ const Sidebar = () => {
       label: "Saved",
       icon: BookmarkCheck,
       isActive: isSavedActive,
-    },
-    {
-      id: "notifications",
-      to: "/notifications",
-      label: "Notifications",
-      icon: Bell,
-      isActive: matchesPath("/notifications"),
-    },
-    {
-      id: "messages",
-      to: "/messages",
-      label: "Messages",
-      icon: MessagesCircle,
-      isActive: matchesPath("/messages"),
     },
   ];
 
