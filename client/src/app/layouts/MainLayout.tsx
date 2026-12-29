@@ -4,7 +4,7 @@ import Sidebar from "@/shared/components/Sidebar";
 
 const MainLayout = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div data-app-shell className="min-h-screen bg-background text-foreground">
       <Sidebar />
 
       <div className="pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-10 md:pl-[var(--spacing-sidebar)]">

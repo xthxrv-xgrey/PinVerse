@@ -172,3 +172,25 @@
   color: var(--color-foreground) !important;
 }
 
+/* PWA install prompt positioning: clear mobile bottom bar, toasts, and page chrome */
+.pwa-install-prompt {
+  top: calc(env(safe-area-inset-top) + 5.25rem);
+  left: 1rem;
+  right: 1rem;
+}
+
+@media (min-width: 768px) {
+  .pwa-install-prompt {
+    top: auto;
+    bottom: 6.5rem;
+    left: 1.5rem;
+    right: auto;
+    width: 21.5rem;
+  }
+
+  body:has([data-app-shell]) .pwa-install-prompt {
+    bottom: 1.5rem;
+    left: calc(var(--spacing-sidebar) + 1.5rem);
+  }
+}
+

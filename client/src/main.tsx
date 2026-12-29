@@ -1,3 +1,4 @@
+import "./features/pwa/installPrompt.ts";
 import { createRoot } from "react-dom/client";
 import { AlertCircle, Check, Info } from "lucide-react";
 import { Toaster } from "sonner";
@@ -5,10 +6,12 @@ import "./index.css";
 import { Provider } from "react-redux";
 import { store } from "./app/store.ts";
 import AppRoutes from "./app/routes/AppRoutes.tsx";
+import InstallPrompt from "./features/pwa/InstallPrompt.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <Provider store={store}>
     <AppRoutes />
+    <InstallPrompt />
     <Toaster
       theme="light"
       position="bottom-right"
