@@ -55,7 +55,7 @@ export const pinService = {
     const pin = await pinDao.findEmbedding(id);
     if (!pin) throw new ApiError(404, 'Pin not found');
     if (!pin.embedding?.length) return []; // still pending or failed
-    return pinDao.findSimilar(id, pin.embedding, 12);
+    return pinDao.findSimilar(id, pin.embedding, 30);
   },
 
   async search(query: string) {
