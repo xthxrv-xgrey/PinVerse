@@ -19,23 +19,29 @@ export interface FeedPage {
 const BASE = "/api/v1/pins";
 
 export const pinsApi = {
-  getFeed: async (cursor: string | null): Promise<FeedPage> => {
-    const res = await api.get(BASE, { params: cursor ? { cursor } : {} });
+  getFeed: async (
+    cursor: string | null,
+    signal?: AbortSignal,
+  ): Promise<FeedPage> => {
+    const res = await api.get(BASE, {
+      params: cursor ? { cursor } : {},
+      signal,
+    });
     return res.data.data;
   },
 
-  getById: async (id: string): Promise<Pin> => {
-    const res = await api.get(`${BASE}/${id}`);
+  getById: async (id: string, signal?: AbortSignal): Promise<Pin> => {
+    const res = await api.get(`${BASE}/${id}`, { signal });
     return res.data.data.pin;
   },
 
-  getSimilar: async (id: string): Promise<Pin[]> => {
-    const res = await api.get(`${BASE}/${id}/similar`);
+  getSimilar: async (id: string, signal?: AbortSignal): Promise<Pin[]> => {
+    const res = await api.get(`${BASE}/${id}/similar`, { signal });
     return res.data.data.pins;
   },
 
-  search: async (q: string): Promise<Pin[]> => {
-    const res = await api.get(`${BASE}/search`, { params: { q } });
+  search: async (q: string, signal?: AbortSignal): Promise<Pin[]> => {
+    const res = await api.get(`${BASE}/search`, { params: { q }, signal });
     return res.data.data.pins;
   },
 

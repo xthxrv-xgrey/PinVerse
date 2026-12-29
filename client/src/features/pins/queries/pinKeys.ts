@@ -1,0 +1,10 @@
+export const pinKeys = {
+  all: ["pins"] as const,
+  feeds: () => [...pinKeys.all, "feed"] as const,
+  details: () => [...pinKeys.all, "detail"] as const,
+  detail: (id: string) => [...pinKeys.details(), id] as const,
+  similars: () => [...pinKeys.all, "similar"] as const,
+  similar: (id: string) => [...pinKeys.similars(), id] as const,
+  searches: () => [...pinKeys.all, "search"] as const,
+  search: (q: string) => [...pinKeys.searches(), q.toLowerCase()] as const,
+};

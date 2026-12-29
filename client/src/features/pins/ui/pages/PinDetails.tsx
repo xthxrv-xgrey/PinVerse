@@ -7,12 +7,18 @@ import {
   Download,
   ExternalLink,
   Link2,
+  RefreshCw,
   Trash2,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { usePins } from "@/features/pins/hooks/usePins";
+import { getApiErrorMessage } from "@/libs/apiError";
+import { usePinQuery } from "@/features/pins/queries/usePinQuery";
+import { useSimilarPinsQuery } from "@/features/pins/queries/useSimilarPinsQuery";
+import { useDeletePinMutation } from "@/features/pins/queries/usePinMutations";
 import PinGrid from "@/features/pins/ui/components/PinGrid";
+import PinGridSkeleton from "@/features/pins/ui/components/PinGridSkeleton";
 import StateView from "@/features/pins/ui/components/StateView";
+import ConfirmDialog from "@/shared/components/ConfirmDialog";
 
 const actionClass =
   "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:bg-foreground hover:text-background";
@@ -24,15 +30,18 @@ const PinDetails = () => {
   const { pinId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { current, similar, pinLoading, error, loadPin, removePin } = usePins();
   const [copiedId, setCopiedId] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const pinQuery = usePinQuery(pinId);
+  const similarQuery = useSimilarPinsQuery(pinId);
+  const deleteMutation = useDeletePinMutation();
 
   useEffect(() => {
-    if (pinId) loadPin(pinId);
     window.scrollTo(0, 0);
-  }, [pinId, loadPin]);
+  }, [pinId]);
 
-  if (pinLoading || (!current && !error)) {
+  if (pinQuery.isPending) {
     return (
       <div
         aria-label="Loading pin details"
@@ -62,24 +71,44 @@ const PinDetails = () => {
       </div>
     );
   }
-  if (!current || current._id !== pinId) {
+
+  const current = pinQuery.data;
+
+  if (pinQuery.isError || !current) {
     return (
       <StateView
         icon={AlertCircle}
         tone="error"
-        title={error ? "Couldn't load pin" : "Pin not found"}
+        title={pinQuery.isError ? "Couldn't load pin" : "Pin not found"}
         description={
-          error ?? "This frame isn't on the wall anymore or the link is broken."
+          pinQuery.isError
+            ? getApiErrorMessage(
+                pinQuery.error,
+                "This frame isn't on the wall anymore or the link is broken.",
+              )
+            : "This frame isn't on the wall anymore or the link is broken."
         }
         action={
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className={primaryActionClass}
-          >
-            <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
-            Go back
-          </button>
+          <>
+            {pinQuery.isError && (
+              <button
+                type="button"
+                onClick={() => void pinQuery.refetch()}
+                className={primaryActionClass}
+              >
+                <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
+                Try again
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className={pinQuery.isError ? actionClass : primaryActionClass}
+            >
+              <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
+              Go back
+            </button>
+          </>
         }
       />
     );
@@ -115,20 +144,27 @@ const PinDetails = () => {
     }
   };
 
-  const onDelete = async () => {
-    if (!confirm("Delete this pin?")) return;
+  const handleConfirmDelete = async () => {
+    if (deleteMutation.isPending) return;
     try {
-      await removePin(current._id);
+      await deleteMutation.mutateAsync(current._id);
+      setConfirmOpen(false);
       toast.success("Pin deleted");
       navigate("/", { replace: true });
-    } catch {
-      toast.error("Couldn't delete pin. Try again.");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Couldn't delete pin. Try again."));
     }
   };
 
+  const similarPins = similarQuery.data ?? [];
+
   return (
     <div className="mx-auto max-w-6xl py-6 sm:py-8">
-      <button onClick={() => navigate(-1)} className={`${actionClass} mb-6`}>
+      <button
+        type="button"
+        onClick={() => navigate(-1)}
+        className={`${actionClass} mb-6`}
+      >
         <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" /> Back
       </button>
 
@@ -180,7 +216,7 @@ const PinDetails = () => {
             >
               <Download size={14} strokeWidth={2} aria-hidden="true" /> Download
             </a>
-            <button onClick={copyLink} className={actionClass}>
+            <button type="button" onClick={copyLink} className={actionClass}>
               <Link2 size={14} strokeWidth={2} aria-hidden="true" />{" "}
               {copiedId === current._id ? "Copied" : "Copy link"}
             </button>
@@ -195,8 +231,10 @@ const PinDetails = () => {
             </a>
             {isOwner && (
               <button
-                onClick={onDelete}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-dashed border-foreground bg-surface px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:border-solid hover:bg-foreground hover:text-background"
+                type="button"
+                disabled={deleteMutation.isPending}
+                onClick={() => setConfirmOpen(true)}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-dashed border-foreground bg-surface px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:border-solid hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Trash2 size={14} strokeWidth={2} aria-hidden="true" /> Delete
               </button>
@@ -205,19 +243,56 @@ const PinDetails = () => {
         </div>
       </article>
 
-      {similar.length > 0 && (
-        <section className="mt-14 border-t border-border pt-10">
-          <div className="mb-4 flex flex-col items-center text-center">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-subtle-foreground">
-              Related Frames
-            </span>
-            <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-[-0.03em] text-foreground">
-              More like this
-            </h2>
+      <section className="mt-14 border-t border-border pt-10">
+        <div className="mb-4 flex flex-col items-center text-center">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-subtle-foreground">
+            Related Frames
+          </span>
+          <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-[-0.03em] text-foreground">
+            More like this
+          </h2>
+        </div>
+
+        {similarQuery.isPending ? (
+          <PinGridSkeleton count={8} />
+        ) : similarQuery.isError ? (
+          <div
+            role="alert"
+            className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-[var(--radius-control)] border border-foreground border-t-4 bg-background px-6 py-8 text-center"
+          >
+            <p className="text-sm font-medium text-muted-foreground">
+              {getApiErrorMessage(
+                similarQuery.error,
+                "Couldn't load similar pins.",
+              )}
+            </p>
+            <button
+              type="button"
+              onClick={() => void similarQuery.refetch()}
+              className={actionClass}
+            >
+              <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
+              Retry
+            </button>
           </div>
-          <PinGrid pins={similar} />
-        </section>
-      )}
+        ) : similarPins.length > 0 ? (
+          <PinGrid pins={similarPins} />
+        ) : (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            No similar frames yet.
+          </p>
+        )}
+      </section>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Delete this pin?"
+        description="This will permanently remove the frame and cannot be undone."
+        confirmLabel="Delete pin"
+        isPending={deleteMutation.isPending}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   );
 };

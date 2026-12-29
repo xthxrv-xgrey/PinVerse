@@ -8,7 +8,8 @@ import {
 } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { usePins } from "@/features/pins/hooks/usePins";
+import { getApiErrorMessage } from "@/libs/apiError";
+import { useCreatePinMutation } from "@/features/pins/queries/usePinMutations";
 import {
   AlertCircle,
   ImagePlus,
@@ -24,7 +25,8 @@ const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE = 10 * 1024 * 1024;
 
 const CreatePin = () => {
-  const { addPin, saving } = usePins();
+  const createPinMutation = useCreatePinMutation();
+  const saving = createPinMutation.isPending;
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -73,6 +75,8 @@ const CreatePin = () => {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
 
+    if (saving) return;
+
     if (!file) {
       setError("Please select an image first.");
       return;
@@ -84,11 +88,13 @@ const CreatePin = () => {
 
     try {
       setError("");
-      const pin = await addPin(form);
+      const pin = await createPinMutation.mutateAsync(form);
       toast.success("Pin published");
       navigate(`/pin/${pin._id}`);
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      setError(
+        getApiErrorMessage(err, "Something went wrong. Please try again."),
+      );
     }
   };
 

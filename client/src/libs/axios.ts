@@ -3,6 +3,7 @@ import axios, {
   type AxiosError,
   type InternalAxiosRequestConfig,
 } from "axios";
+import { queryClient } from "./queryClient";
 
 declare module "axios" {
   export interface AxiosRequestConfig {
@@ -113,6 +114,7 @@ export const refreshAccessToken = (): Promise<string> => {
       if (!(err instanceof StaleAuthError) && requestEpoch === authEpoch) {
         advanceAuthEpoch();
         store?.dispatch({ type: "auth/clearAuth" });
+        queryClient.clear();
       }
       throw err;
     })
