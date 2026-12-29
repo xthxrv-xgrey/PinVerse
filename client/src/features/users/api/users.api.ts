@@ -1,4 +1,6 @@
 import { api } from "@/libs/axios";
+import type { FeedPage } from "@/features/pins/api/pins.api";
+import type { Board } from "@/features/boards/api/boards.api";
 
 export interface PublicUser {
   _id: string;
@@ -17,6 +19,39 @@ export interface UpdateProfilePayload {
 const BASE = "/api/v1/users";
 
 export const usersApi = {
+  getProfile: async (
+    username: string,
+    signal?: AbortSignal,
+  ): Promise<PublicUser> => {
+    const res = await api.get(`${BASE}/${encodeURIComponent(username)}`, {
+      signal,
+    });
+    return res.data.data.user;
+  },
+
+  getUserPins: async (
+    username: string,
+    cursor: string | null,
+    signal?: AbortSignal,
+  ): Promise<FeedPage> => {
+    const res = await api.get(`${BASE}/${encodeURIComponent(username)}/pins`, {
+      params: cursor ? { cursor } : {},
+      signal,
+    });
+    return res.data.data;
+  },
+
+  getUserBoards: async (
+    username: string,
+    signal?: AbortSignal,
+  ): Promise<Board[]> => {
+    const res = await api.get(
+      `${BASE}/${encodeURIComponent(username)}/boards`,
+      { signal },
+    );
+    return res.data.data.boards;
+  },
+
   updateProfile: async (payload: UpdateProfilePayload): Promise<PublicUser> => {
     const res = await api.patch(`${BASE}/me`, payload);
     return res.data.data.user;
