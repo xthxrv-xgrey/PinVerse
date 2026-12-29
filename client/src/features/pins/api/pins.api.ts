@@ -1,5 +1,12 @@
 import { api } from "@/libs/axios";
 
+export interface PinAuthor {
+  _id: string;
+  name: string;
+  username: string;
+  avatar: string;
+}
+
 export interface Pin {
   _id: string;
   userId: string;
@@ -9,6 +16,7 @@ export interface Pin {
   height: number;
   embeddingStatus: "pending" | "ready" | "failed";
   createdAt: string;
+  author?: PinAuthor | null;
 }
 
 export interface FeedPage {

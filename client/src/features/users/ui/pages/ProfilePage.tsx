@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import axios from "axios";
 import { AlertCircle, ArrowLeft, RefreshCw, UserX } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -14,8 +13,20 @@ import ProfileSkeleton from "../components/ProfileSkeleton";
 
 const ProfilePage = () => {
   const { username } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<ProfileTab>("pins");
+  const activeTab: ProfileTab =
+    searchParams.get("tab") === "boards" ? "boards" : "pins";
+
+  const handleTabChange = (tab: ProfileTab) => {
+    const next = new URLSearchParams(searchParams);
+    if (tab === "boards") {
+      next.set("tab", "boards");
+    } else {
+      next.delete("tab");
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const profileQuery = useUserProfileQuery(username);
   const profile = profileQuery.data;
@@ -84,7 +95,7 @@ const ProfilePage = () => {
     >
       <ProfileHeader profile={profile} isOwnProfile={isOwnProfile} />
 
-      <ProfileTabs activeTab={activeTab} onChange={setActiveTab} />
+      <ProfileTabs activeTab={activeTab} onChange={handleTabChange} />
 
       <div
         id={`profile-panel-${activeTab}`}

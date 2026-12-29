@@ -116,6 +116,16 @@ const PinDetails = () => {
   }
 
   const isOwner = user?._id === current.userId;
+  const author =
+    current.author ??
+    (isOwner && user
+      ? {
+          _id: user._id,
+          name: user.name,
+          username: user.username,
+          avatar: user.avatar,
+        }
+      : null);
   const orientation =
     current.width === current.height
       ? "Square"
@@ -191,14 +201,14 @@ const PinDetails = () => {
                   {current.title}
                 </h1>
               )}
-              {isOwner && user && (
+              {author && (
                 <Link
-                  to={`/u/${user.username}`}
+                  to={`/u/${author.username}`}
                   className="mt-4 inline-flex items-center gap-2.5 rounded-[var(--radius-control)] border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
                 >
-                  {user.avatar ? (
+                  {author.avatar ? (
                     <img
-                      src={user.avatar}
+                      src={author.avatar}
                       alt=""
                       referrerPolicy="no-referrer"
                       className="h-6 w-6 rounded-full object-cover ring-1 ring-border"
@@ -210,8 +220,10 @@ const PinDetails = () => {
                       aria-hidden="true"
                     />
                   )}
-                  <span className="font-semibold">{user.name}</span>
-                  <span className="text-muted-foreground">@{user.username}</span>
+                  <span className="font-semibold">{author.name}</span>
+                  <span className="text-muted-foreground">
+                    @{author.username}
+                  </span>
                 </Link>
               )}
             </div>

@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "@/app/store";
 import { setUser } from "@/features/auth/state/authSlice";
 import { usersApi, type UpdateProfilePayload } from "../api/users.api";
+import { pinKeys } from "@/features/pins/queries/pinKeys";
 import { userKeys } from "./userKeys";
 
 export const useUpdateProfileMutation = () => {
@@ -43,6 +44,7 @@ export const useUpdateProfileMutation = () => {
       }
 
       queryClient.setQueryData(userKeys.profile(updated.username), updated);
+      void queryClient.invalidateQueries({ queryKey: pinKeys.details() });
     },
   });
 };
@@ -66,6 +68,7 @@ export const useUpdateAvatarMutation = () => {
         });
       }
       void queryClient.invalidateQueries({ queryKey: userKeys.profiles() });
+      void queryClient.invalidateQueries({ queryKey: pinKeys.details() });
     },
   });
 };
