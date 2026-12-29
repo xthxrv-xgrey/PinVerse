@@ -22,8 +22,8 @@ const navItems: {
   { path: "/explore", label: "Explore", icon: Compass },
   { path: "/create", label: "Create", icon: Plus, accent: true },
   { path: "/profile", label: "Saved", icon: BookmarkCheck },
-  { path: "/notifications", label: "Notifications", icon: Bell },
-  { path: "/messages", label: "Messages", icon: MessagesCircle },
+  // { path: "/notifications", label: "Notifications", icon: Bell }, // will enable once its a feature
+  // { path: "/messages", label: "Messages", icon: MessagesCircle }, // will enable once its a feature
 ];
 
 const Sidebar = () => {
@@ -65,7 +65,9 @@ const Sidebar = () => {
                 className={`relative flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] transition-colors duration-150 ${
                   accent
                     ? `bg-foreground text-background hover:bg-accent-hover ${
-                        active ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""
+                        active
+                          ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+                          : ""
                       }`
                     : active
                       ? "bg-surface text-foreground"
@@ -96,10 +98,7 @@ const Sidebar = () => {
               : "text-subtle-foreground hover:bg-surface hover:text-foreground"
           }`}
         >
-          <Settings
-            size={19}
-            strokeWidth={isActive("/settings") ? 2.2 : 1.7}
-          />
+          <Settings size={19} strokeWidth={isActive("/settings") ? 2.2 : 1.7} />
           {isActive("/settings") && (
             <span
               aria-hidden="true"
@@ -128,7 +127,9 @@ const Sidebar = () => {
                 className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] transition-colors duration-150 ${
                   accent
                     ? `bg-foreground text-background hover:bg-accent-hover ${
-                        active ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""
+                        active
+                          ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+                          : ""
                       }`
                     : active
                       ? "bg-surface text-foreground"
