@@ -58,15 +58,14 @@ export async function generateImageTitle(buffer: Buffer, mimeType: string): Prom
           data,
         },
       },
-      `Generate a Pinterest-style title for this image.
-
-      Rules:
-      - Describe the main subject of the image.
-      - Make it descriptive, natural, and appealing.
-      - Keep it between 3 and 10 words.
-      - Do not use hashtags.
-      - Do not add explanations or quotation marks.
-      - Return only the title.`,
+      `Write a title for this image the way a Gen Z user would caption it on Pinterest.
+- Start from what is actually in the image and keep the main subject clear, so the pin can still be found by search.
+- Playful, casual and specific. Avoid generic titles like 'Beautiful sunset view' or 'Aesthetic room decor'.
+- Light slang is fine (main character, lowkey, core, era, vibes), at most one slang phrase, and don't force it.
+- 3 to 8 words, under 100 characters.
+- No hashtags, emojis, quotation marks or explanations.
+- Nothing rude, sexual or about a person's looks or body.
+- Return only the title.`,
     ],
   });
 
