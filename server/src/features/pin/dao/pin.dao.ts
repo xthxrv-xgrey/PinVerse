@@ -70,6 +70,19 @@ export const pinDao = {
       },
     ]),
 
+  findByUser: async (userId: string, limit: number, cursor?: string) => {
+    const items = await PinModel.find({ userId, ...(cursor ? { _id: { $lt: cursor } } : {}) })
+      .sort({ _id: -1 })
+      .limit(limit + 1)
+      .select('-publicId')
+      .lean();
+
+    const pins = items.slice(0, limit);
+    const nextCursor = items.length > limit ? pins.at(-1)!._id.toString() : null;
+
+    return { pins, nextCursor };
+  },
+
   setEmbedding: (id: string, embedding: number[]) =>
     PinModel.updateOne({ _id: id }, { embedding, embeddingStatus: 'ready' }),
 

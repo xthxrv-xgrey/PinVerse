@@ -17,6 +17,7 @@ import errorHandler from '#core/errors/errorHandler.js';
 
 // Routes
 import authRouter from '#features/auth/auth.router.js';
+import userRouter from '#features/user/user.router.js';
 import pinRouter from '#features/pin/pin.router.js';
 import boardRouter from '#features/board/board.router.js';
 
@@ -43,6 +44,7 @@ app.get('/health', (_req: Request, res: Response) => {
 
 // API routes
 app.use('/api/v1/auth', authRouter);
+app.use('/api/v1/users', userRouter);
 app.use('/api/v1/pins', pinRouter);
 app.use('/api/v1/boards', boardRouter);
 

@@ -1,10 +1,10 @@
 import cloudinary from '#config/cloudinary.js';
 
-export const uploadImage = (buffer: Buffer) =>
+export const uploadImage = (buffer: Buffer, folder = 'pinverse/pins') =>
   new Promise<{ imageUrl: string; publicId: string; width: number; height: number }>(
     (resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
-        { folder: 'pinverse/pins', allowed_formats: ['jpg', 'png', 'webp'] },
+        { folder, allowed_formats: ['jpg', 'png', 'webp'] },
         (error, result) => {
           if (error || !result) return reject(error ?? new Error('Upload failed'));
           resolve({

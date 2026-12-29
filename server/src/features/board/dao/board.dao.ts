@@ -95,6 +95,9 @@ export const boardDao = {
     return boards.map((board) => ({ ...board, hasPin: savedIds.has(board._id.toString()) }));
   },
 
+  findPublicByUser: (userId: string) =>
+    BoardModel.find({ userId, isPrivate: false }).sort({ updatedAt: -1 }).lean(),
+
   findVisible: (boardId: string, viewerId?: string) =>
     BoardModel.findOne({
       _id: boardId,

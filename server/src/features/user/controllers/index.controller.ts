@@ -1,0 +1,5 @@
+export { getUserProfile } from './get-user-profile.controller.js';
+export { getUserPins } from './get-user-pins.controller.js';
+export { getUserBoards } from './get-user-boards.controller.js';
+export { updateProfile } from './update-profile.controller.js';
+export { updateAvatar } from './update-avatar.controller.js';

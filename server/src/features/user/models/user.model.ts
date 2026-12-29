@@ -39,6 +39,7 @@ const userSchema = new Schema(
       maxlength: 160,
       default: '',
     },
+    avatarPublicId: { type: String, select: false },
   },
   { timestamps: true }
 );
