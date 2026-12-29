@@ -24,6 +24,9 @@ import boardRouter from '#features/board/board.router.js';
 // Initialize Express app
 const app = express();
 
+// Trust the first proxy (Render) so req.ip and rate limiting see the real client IP
+app.set('trust proxy', 1);
+
 // Global middleware
 app.use(morgan('dev'));
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));

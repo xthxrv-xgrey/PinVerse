@@ -4,6 +4,7 @@ import type { SessionDocument } from '#features/auth/models/session.model.js';
 
 declare global {
   namespace Express {
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
     interface User extends UserDocument {}
 
     interface Request {

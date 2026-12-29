@@ -4,7 +4,7 @@ import cloudinary from '#config/cloudinary.js';
 
 const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
 
-async function embed(contents: any) {
+async function embed(contents: Parameters<typeof ai.models.embedContent>[0]['contents']) {
   const res = await ai.models.embedContent({
     model: 'gemini-embedding-2',
     contents,
@@ -16,7 +16,7 @@ async function embed(contents: any) {
 }
 
 export async function embedPin(publicId: string, title: string) {
-  // small JPEG copy: the model takes PNG or JPEG, not WebP
+  // Fetch a small JPEG copy to keep the embedding payload lightweight.
   const url = cloudinary.url(publicId, {
     secure: true,
     width: 768,
@@ -50,7 +50,7 @@ export async function generateImageTitle(buffer: Buffer, mimeType: string): Prom
   const data = buffer.toString('base64');
 
   const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     contents: [
       {
         inlineData: {
@@ -76,5 +76,9 @@ export async function generateImageTitle(buffer: Buffer, mimeType: string): Prom
     throw new Error('Could not generate image title');
   }
 
-  return title.replace(/^["']|["']$/g, '').slice(0, 200);
+  return title
+    .replace(/^["']|["']$/g, '')
+    .trim()
+    .slice(0, 100)
+    .trim();
 }
