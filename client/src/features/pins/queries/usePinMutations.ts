@@ -4,6 +4,7 @@ import {
   type InfiniteData,
 } from "@tanstack/react-query";
 import { pinsApi, type FeedPage, type Pin } from "../api/pins.api";
+import { boardKeys } from "@/features/boards/queries/boardKeys";
 import { userKeys } from "@/features/users/queries/userKeys";
 import { pinKeys } from "./pinKeys";
 
@@ -87,6 +88,10 @@ export const useDeletePinMutation = () => {
       );
       queryClient.removeQueries({ queryKey: pinKeys.detail(deletedId) });
       queryClient.removeQueries({ queryKey: pinKeys.similar(deletedId) });
+      void queryClient.invalidateQueries({ queryKey: boardKeys.all });
+      void queryClient.invalidateQueries({
+        queryKey: [...userKeys.all, "boards"],
+      });
     },
   });
 };

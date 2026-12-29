@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowLeft,
+  Bookmark,
   CircleUserRound,
   Download,
   ExternalLink,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { getApiErrorMessage } from "@/libs/apiError";
+import SaveToBoardDialog from "@/features/boards/ui/components/SaveToBoardDialog";
 import { usePinQuery } from "@/features/pins/queries/usePinQuery";
 import { useSimilarPinsQuery } from "@/features/pins/queries/useSimilarPinsQuery";
 import { useDeletePinMutation } from "@/features/pins/queries/usePinMutations";
@@ -30,9 +32,10 @@ const primaryActionClass =
 const PinDetails = () => {
   const { pinId } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [copiedId, setCopiedId] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
 
   const pinQuery = usePinQuery(pinId);
   const similarQuery = useSimilarPinsQuery(pinId);
@@ -155,6 +158,19 @@ const PinDetails = () => {
     }
   };
 
+  const handleSaveClick = () => {
+    if (!isAuthenticated) {
+      toast.info("Please sign in to save pins to boards.", {
+        action: {
+          label: "Sign in",
+          onClick: () => navigate("/login"),
+        },
+      });
+      return;
+    }
+    setSaveOpen(true);
+  };
+
   const handleConfirmDelete = async () => {
     if (deleteMutation.isPending) return;
     try {
@@ -243,12 +259,19 @@ const PinDetails = () => {
           </div>
 
           <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={handleSaveClick}
+              className={primaryActionClass}
+            >
+              <Bookmark size={14} strokeWidth={2} aria-hidden="true" /> Save
+            </button>
             <a
               href={current.imageUrl.replace(
                 "/upload/",
                 "/upload/fl_attachment/",
               )}
-              className={primaryActionClass}
+              className={actionClass}
             >
               <Download size={14} strokeWidth={2} aria-hidden="true" /> Download
             </a>
@@ -319,6 +342,12 @@ const PinDetails = () => {
           </p>
         )}
       </section>
+
+      <SaveToBoardDialog
+        open={saveOpen}
+        pinId={current._id}
+        onClose={() => setSaveOpen(false)}
+      />
 
       <ConfirmDialog
         open={confirmOpen}

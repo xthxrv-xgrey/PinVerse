@@ -17,6 +17,7 @@ import Settings from "@/features/settings/ui/pages/Settings";
 import Explore from "@/features/pins/ui/pages/Explore";
 import PinDetails from "@/features/pins/ui/pages/PinDetails";
 import ProfilePage from "@/features/users/ui/pages/ProfilePage";
+import BoardPage from "@/features/boards/ui/pages/BoardPage";
 
 const router = createBrowserRouter([
   {
@@ -38,6 +39,10 @@ const router = createBrowserRouter([
       {
         path: "u/:username",
         element: <ProfilePage />,
+      },
+      {
+        path: "board/:boardId",
+        element: <BoardPage />,
       },
       {
         element: <ProtectedRoute />,
