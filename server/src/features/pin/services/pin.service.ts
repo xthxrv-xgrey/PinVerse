@@ -1,13 +1,10 @@
 import logger from '#config/logger.js';
 import ApiError from '#core/errors/ApiError.js';
 import { uploadImage, deleteImage } from '#core/services/storage.service.js';
-import {
-  embedPin,
-  embedQuery,
-  embedSearchImage,
-  generateImageTitle,
-} from '#core/services/embedding.service.js';
+import { assertImageAllowed } from '#core/services/moderation.service.js';
+import { embedPin, embedQuery, embedSearchImage } from '#core/services/embedding.service.js';
 import { pinDao } from '../dao/pin.dao.js';
+import { generateImageTitle } from '#core/services/title.service.js';
 
 const PAGE_SIZE = 20;
 
@@ -24,7 +21,8 @@ const indexPin = async (id: string, publicId: string, title: string) => {
 };
 
 export const pinService = {
-  async create(userId: string, title: string, buffer: Buffer) {
+  async create(userId: string, title: string, buffer: Buffer, mimeType: string) {
+    await assertImageAllowed(buffer, mimeType, title);
     const image = await uploadImage(buffer);
     let pin;
     try {

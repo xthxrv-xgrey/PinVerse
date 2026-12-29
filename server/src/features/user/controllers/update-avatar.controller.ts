@@ -2,11 +2,14 @@ import type { Request, Response } from 'express';
 import logger from '#config/logger.js';
 import ApiError from '#core/errors/ApiError.js';
 import { uploadImage, deleteImage } from '#core/services/storage.service.js';
+import { assertImageAllowed } from '#core/services/moderation.service.js';
 import { sendResponse } from '#utils/response/sendResponse.util.js';
 import { userDao } from '../dao/user.dao.js';
 
 export const updateAvatar = async (req: Request, res: Response) => {
   if (!req.file) throw new ApiError(400, 'Image is required');
+
+  await assertImageAllowed(req.file.buffer, req.file.mimetype);
 
   const image = await uploadImage(req.file.buffer, 'pinverse/avatars');
 
