@@ -55,6 +55,16 @@ export const pinsApi = {
     return res.data.data.pins;
   },
 
+  generateTitle: async (file: File, signal?: AbortSignal): Promise<string> => {
+    const form = new FormData();
+    form.append("image", file);
+    const res = await api.post(`${BASE}/generate-title`, form, {
+      timeout: 30_000,
+      signal,
+    });
+    return String(res.data?.data?.title ?? "").trim().slice(0, 100);
+  },
+
   create: async (form: FormData): Promise<Pin> => {
     const res = await api.post(BASE, form, { timeout: 60_000 });
     return res.data.data.pin;

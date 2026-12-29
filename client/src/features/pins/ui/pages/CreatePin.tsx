@@ -8,33 +8,61 @@ import {
 } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
-import { getApiErrorMessage } from "@/libs/apiError";
-import { useCreatePinMutation } from "@/features/pins/queries/usePinMutations";
 import {
   AlertCircle,
-  ImagePlus,
-  Upload,
-  X,
   ArrowUpRight,
   CheckCircle2,
   Image as ImageIcon,
+  ImagePlus,
   Loader2,
+  Sparkles,
+  Upload,
+  X,
 } from "lucide-react";
+import { getApiErrorMessage } from "@/libs/apiError";
+import { useCreatePinMutation } from "@/features/pins/queries/usePinMutations";
+import { useGenerateTitleMutation } from "@/features/pins/queries/useGenerateTitleMutation";
+import {
+  ALLOWED_IMAGE_TYPES,
+  formatFileSize,
+  validateImageFile,
+} from "@/features/pins/utils/imageFile";
+import ConfirmDialog from "@/shared/components/ConfirmDialog";
 
-const TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_SIZE = 10 * 1024 * 1024;
+const MAX_TITLE_LENGTH = 100;
 
 const CreatePin = () => {
   const createPinMutation = useCreatePinMutation();
+  const titleMutation = useGenerateTitleMutation();
   const saving = createPinMutation.isPending;
+  const generatingTitle = titleMutation.isPending;
+  const { cancel: cancelTitleGeneration } = titleMutation;
+
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef("");
+  const fileRef = useRef<File | null>(null);
 
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
+  const [titleError, setTitleError] = useState("");
   const [dragging, setDragging] = useState(false);
+
+  // Dialog states so we never overwrite typed text without asking.
+  const [confirmRegenerateOpen, setConfirmRegenerateOpen] = useState(false);
+  const [pendingSuggestedTitle, setPendingSuggestedTitle] = useState<
+    string | null
+  >(null);
+
+  useEffect(() => {
+    titleRef.current = title;
+  }, [title]);
+
+  useEffect(() => {
+    fileRef.current = file;
+  }, [file]);
 
   useEffect(() => {
     return () => {
@@ -45,11 +73,17 @@ const CreatePin = () => {
   const handleFile = (picked?: File) => {
     if (!picked) return;
 
-    if (!TYPES.includes(picked.type) || picked.size > MAX_SIZE) {
-      setError("Choose a JPG, PNG or WebP image under 10 MB.");
+    const validationError = validateImageFile(picked);
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
+    // Abort any in-flight title request for the previous image.
+    cancelTitleGeneration();
+    setConfirmRegenerateOpen(false);
+    setPendingSuggestedTitle(null);
+    setTitleError("");
     setError("");
     setFile(picked);
     setPreview(URL.createObjectURL(picked));
@@ -67,9 +101,67 @@ const CreatePin = () => {
   };
 
   const removeImage = () => {
+    cancelTitleGeneration();
+    setConfirmRegenerateOpen(false);
+    setPendingSuggestedTitle(null);
+    setTitleError("");
     setFile(null);
     setPreview("");
     setError("");
+  };
+
+  const runGenerateTitle = async (allowOverwrite: boolean) => {
+    const activeFile = fileRef.current;
+    if (!activeFile || generatingTitle) return;
+
+    setConfirmRegenerateOpen(false);
+    setPendingSuggestedTitle(null);
+    setTitleError("");
+
+    try {
+      const generated = await titleMutation.generate(activeFile);
+
+      // Cancelled, superseded by a newer request, or image was swapped/removed.
+      if (generated === null || fileRef.current !== activeFile) {
+        return;
+      }
+
+      if (!generated) {
+        setTitleError("Couldn't generate a title for this image. Try again.");
+        return;
+      }
+
+      const clipped = generated.slice(0, MAX_TITLE_LENGTH);
+      const hasTypedTitle = titleRef.current.trim().length > 0;
+
+      // If the user typed while the request was running, ask before overwriting.
+      if (hasTypedTitle && !allowOverwrite) {
+        setPendingSuggestedTitle(clipped);
+        return;
+      }
+
+      setTitle(clipped);
+      toast.success("Title generated");
+    } catch (err) {
+      if (fileRef.current !== activeFile) return;
+      const message = getApiErrorMessage(
+        err,
+        "Couldn't generate a title. Please try again.",
+      );
+      setTitleError(message);
+      toast.error(message);
+    }
+  };
+
+  const handleGenerateClick = () => {
+    if (!file || generatingTitle || saving) return;
+
+    if (title.trim().length > 0) {
+      setConfirmRegenerateOpen(true);
+      return;
+    }
+
+    void runGenerateTitle(false);
   };
 
   const submit = async (e: FormEvent) => {
@@ -84,7 +176,7 @@ const CreatePin = () => {
 
     const form = new FormData();
     form.append("image", file);
-    form.append("title", title.trim());
+    form.append("title", title.trim().slice(0, MAX_TITLE_LENGTH));
 
     try {
       setError("");
@@ -170,7 +262,7 @@ const CreatePin = () => {
               <input
                 ref={inputRef}
                 type="file"
-                accept={TYPES.join(",")}
+                accept={ALLOWED_IMAGE_TYPES.join(",")}
                 onChange={pickFile}
                 className="hidden"
               />
@@ -296,30 +388,76 @@ const CreatePin = () => {
 
               <div className="space-y-6">
                 <div>
-                  <div className="mb-2.5 flex items-center justify-between">
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                     <label
                       htmlFor="pin-title"
                       className="text-xs font-semibold uppercase tracking-[0.14em] text-foreground"
                     >
                       Pin title
                     </label>
-                    <span className="text-[11px] uppercase tracking-[0.12em] text-subtle-foreground">
-                      Optional
-                    </span>
+
+                    <button
+                      type="button"
+                      disabled={!file || generatingTitle || saving}
+                      onClick={handleGenerateClick}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-control)] border border-foreground bg-background px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:border-border disabled:bg-surface disabled:text-subtle-foreground"
+                    >
+                      {generatingTitle ? (
+                        <>
+                          <Loader2
+                            size={13}
+                            className="animate-spin"
+                            aria-hidden="true"
+                          />
+                          Generating…
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles
+                            size={13}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          Generate title
+                        </>
+                      )}
+                    </button>
                   </div>
 
                   <input
                     id="pin-title"
                     value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    maxLength={100}
+                    onChange={(e) =>
+                      setTitle(e.target.value.slice(0, MAX_TITLE_LENGTH))
+                    }
+                    maxLength={MAX_TITLE_LENGTH}
                     placeholder="Name this frame..."
                     className="h-12 w-full rounded-[var(--radius-control)] border border-border bg-surface px-4 text-sm font-medium text-foreground outline-none transition-colors placeholder:text-subtle-foreground focus:border-foreground focus:bg-background"
                   />
 
-                  <div className="mt-2 text-right text-[11px] tabular-nums text-subtle-foreground">
-                    {title.length}/100
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-subtle-foreground">
+                    <span className="uppercase tracking-[0.12em]">
+                      Optional
+                    </span>
+                    <span className="tabular-nums">
+                      {title.length}/{MAX_TITLE_LENGTH}
+                    </span>
                   </div>
+
+                  {titleError && (
+                    <div
+                      role="alert"
+                      className="mt-3 flex items-center gap-2 rounded-[var(--radius-control)] border border-foreground border-l-4 bg-background px-3.5 py-2.5 text-xs font-medium text-foreground"
+                    >
+                      <AlertCircle
+                        size={14}
+                        strokeWidth={2}
+                        aria-hidden="true"
+                        className="shrink-0"
+                      />
+                      <span>{titleError}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Preview summary */}
@@ -350,7 +488,7 @@ const CreatePin = () => {
 
                   {file && (
                     <div className="mt-3 border-t border-border pt-3 text-[11px] font-semibold uppercase tracking-[0.14em] tabular-nums text-subtle-foreground">
-                      {(file.size / (1024 * 1024)).toFixed(2)} MB
+                      {formatFileSize(file.size)}
                       <span className="mx-2" aria-hidden="true">
                         ·
                       </span>
@@ -395,6 +533,34 @@ const CreatePin = () => {
           </section>
         </form>
       </div>
+
+      {/* Confirm before replacing an existing typed title */}
+      <ConfirmDialog
+        open={confirmRegenerateOpen}
+        title="Replace current title?"
+        description="Generating a new title will replace the text you already entered."
+        confirmLabel="Replace title"
+        cancelLabel="Keep mine"
+        onConfirm={() => void runGenerateTitle(true)}
+        onCancel={() => setConfirmRegenerateOpen(false)}
+      />
+
+      {/* Confirm if the user typed while title generation was in flight */}
+      <ConfirmDialog
+        open={pendingSuggestedTitle !== null}
+        title="Use generated title?"
+        description={`Suggested title: "${pendingSuggestedTitle ?? ""}". Replace what you typed?`}
+        confirmLabel="Use title"
+        cancelLabel="Keep mine"
+        onConfirm={() => {
+          if (pendingSuggestedTitle !== null) {
+            setTitle(pendingSuggestedTitle);
+            toast.success("Title updated");
+          }
+          setPendingSuggestedTitle(null);
+        }}
+        onCancel={() => setPendingSuggestedTitle(null)}
+      />
     </div>
   );
 };
