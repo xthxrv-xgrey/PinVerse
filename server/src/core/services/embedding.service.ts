@@ -46,6 +46,25 @@ export async function embedSearchImage(buffer: Buffer, mimeType: string) {
   return embed([image]);
 }
 
+const MAX_TITLE_LENGTH = 100;
+
+function trimToMaxLength(text: string, maxLength = MAX_TITLE_LENGTH): string {
+  const clean = text.trim();
+  if (clean.length <= maxLength) return clean;
+
+  // Walk by grapheme so multi-code-unit emojis (e.g. ZWJ sequences) are never split
+  const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+  let safe = '';
+  for (const { segment } of segmenter.segment(clean)) {
+    if (safe.length + segment.length > maxLength) break;
+    safe += segment;
+  }
+
+  // Cut at the last full word when possible
+  const lastSpace = safe.lastIndexOf(' ');
+  return (lastSpace > 0 ? safe.slice(0, lastSpace) : safe).trim();
+}
+
 export async function generateImageTitle(buffer: Buffer, mimeType: string): Promise<string> {
   const data = buffer.toString('base64');
 
@@ -58,12 +77,13 @@ export async function generateImageTitle(buffer: Buffer, mimeType: string): Prom
           data,
         },
       },
-      `Write a title for this image the way a Gen Z user would caption it on Pinterest.
-- Start from what is actually in the image and keep the main subject clear, so the pin can still be found by search.
-- Playful, casual and specific. Avoid generic titles like 'Beautiful sunset view' or 'Aesthetic room decor'.
-- Light slang is fine (main character, lowkey, core, era, vibes), at most one slang phrase, and don't force it.
-- 3 to 8 words, under 100 characters.
-- No hashtags, emojis, quotation marks or explanations.
+      `You write captions like a chronically online Gen Z Pinterest user.
+- Name the main subject clearly, then add attitude.
+- Mostly lowercase, punchy and playful.
+- Use one or two Gen Z phrases that fit, such as: it's giving, main character, lowkey, no cap, ate, core, era, rent free, delulu. Vary the slang and don't repeat the same phrase.
+- End with 1 to 3 emojis that match the subject (e.g. 🏎️ for cars, 🏔️ for mountains, 🍣 for food, 🌃 for night scenes). Don't default to ✨ or 💅.
+- 4 to 10 words, under 100 characters.
+- No hashtags, quotation marks or explanations.
 - Nothing rude, sexual or about a person's looks or body.
 - Return only the title.`,
     ],
@@ -75,9 +95,5 @@ export async function generateImageTitle(buffer: Buffer, mimeType: string): Prom
     throw new Error('Could not generate image title');
   }
 
-  return title
-    .replace(/^["']|["']$/g, '')
-    .trim()
-    .slice(0, 100)
-    .trim();
+  return trimToMaxLength(title.replace(/^["']|["']$/g, ''));
 }
