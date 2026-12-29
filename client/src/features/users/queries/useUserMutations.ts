@@ -14,11 +14,35 @@ export const useUpdateProfileMutation = () => {
     mutationFn: (payload: UpdateProfilePayload) =>
       usersApi.updateProfile(payload),
     onSuccess: (updated) => {
+      const previousUsername = currentUser?.username;
+      const usernameChanged =
+        previousUsername !== undefined &&
+        previousUsername.toLowerCase() !== updated.username.toLowerCase();
+
       if (currentUser) {
         // Merge so email (omitted by PATCH /users/me) is preserved in Redux.
         dispatch(setUser({ ...currentUser, ...updated }));
       }
-      void queryClient.invalidateQueries({ queryKey: userKeys.profiles() });
+
+      if (usernameChanged && previousUsername) {
+        queryClient.removeQueries({
+          queryKey: userKeys.profile(previousUsername),
+        });
+        queryClient.removeQueries({
+          queryKey: userKeys.pins(previousUsername),
+        });
+        queryClient.removeQueries({
+          queryKey: userKeys.boards(previousUsername),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: userKeys.pins(updated.username),
+        });
+        void queryClient.invalidateQueries({
+          queryKey: userKeys.boards(updated.username),
+        });
+      }
+
+      queryClient.setQueryData(userKeys.profile(updated.username), updated);
     },
   });
 };
@@ -33,6 +57,13 @@ export const useUpdateAvatarMutation = () => {
     onSuccess: (avatar) => {
       if (currentUser) {
         dispatch(setUser({ ...currentUser, avatar }));
+        queryClient.setQueryData(userKeys.profile(currentUser.username), {
+          _id: currentUser._id,
+          name: currentUser.name,
+          username: currentUser.username,
+          bio: currentUser.bio,
+          avatar,
+        });
       }
       void queryClient.invalidateQueries({ queryKey: userKeys.profiles() });
     },

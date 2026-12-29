@@ -1,7 +1,14 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
-import { ChevronDown, CircleUserRound, Loader2, LogOut } from "lucide-react";
+import {
+  ChevronDown,
+  CircleUserRound,
+  Loader2,
+  LogOut,
+  User,
+} from "lucide-react";
 import type { AppDispatch, RootState } from "@/app/store";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { logoutAll, logoutUser } from "@/features/auth/state/authAction";
@@ -87,7 +94,11 @@ const HeaderAccountMenu = () => {
           />
 
           <div className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 overflow-hidden rounded-[var(--radius-control)] border border-foreground bg-background p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.12)]">
-            <div className="border-b border-border px-3 py-3">
+            <Link
+              to={`/u/${user.username}`}
+              onClick={() => setMenuOpen(false)}
+              className="block border-b border-border px-3 py-3 transition-colors hover:bg-surface"
+            >
               <p className="truncate font-display text-sm font-bold tracking-tight text-foreground">
                 {user.name}
               </p>
@@ -97,13 +108,22 @@ const HeaderAccountMenu = () => {
               <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-subtle-foreground">
                 Good eye. Keep it.
               </p>
-            </div>
+            </Link>
+
+            <Link
+              to={`/u/${user.username}`}
+              onClick={() => setMenuOpen(false)}
+              className="mt-1 flex w-full items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
+            >
+              <User size={16} strokeWidth={1.8} aria-hidden="true" />
+              View profile
+            </Link>
 
             <button
               type="button"
               disabled={isLoading}
               onClick={() => void logout(false)}
-              className="mt-1 flex w-full items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
+              className="flex w-full items-center gap-3 rounded-[var(--radius-control)] px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-foreground hover:text-background disabled:opacity-50"
             >
               {isLoading ? (
                 <Loader2 size={16} className="animate-spin" aria-hidden="true" />

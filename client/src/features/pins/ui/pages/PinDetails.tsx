@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import {
   AlertCircle,
   ArrowLeft,
+  CircleUserRound,
   Download,
   ExternalLink,
   Link2,
@@ -189,6 +190,29 @@ const PinDetails = () => {
                 <h1 className="font-display text-2xl font-extrabold leading-tight tracking-[-0.03em] text-foreground sm:text-3xl">
                   {current.title}
                 </h1>
+              )}
+              {isOwner && user && (
+                <Link
+                  to={`/u/${user.username}`}
+                  className="mt-4 inline-flex items-center gap-2.5 rounded-[var(--radius-control)] border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-foreground"
+                >
+                  {user.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="h-6 w-6 rounded-full object-cover ring-1 ring-border"
+                    />
+                  ) : (
+                    <CircleUserRound
+                      size={18}
+                      strokeWidth={1.7}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="font-semibold">{user.name}</span>
+                  <span className="text-muted-foreground">@{user.username}</span>
+                </Link>
               )}
             </div>
 
