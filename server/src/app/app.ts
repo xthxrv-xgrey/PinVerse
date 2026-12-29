@@ -1,7 +1,7 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
 
 // Logger
-import morgan from 'morgan';
+import { httpLogger } from '#core/middlewares/httpLogger.middleware.js';
 
 // Middleware
 import cookieParser from 'cookie-parser';
@@ -28,7 +28,7 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Global middleware
-app.use(morgan('dev'));
+app.use(httpLogger);
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

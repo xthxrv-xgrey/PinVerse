@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
+import logger from '#config/logger.js';
 import ApiError from './ApiError.js';
 
 const isBadJsonError = (error: unknown): boolean => {
@@ -11,8 +12,14 @@ const isBadJsonError = (error: unknown): boolean => {
   );
 };
 
-const errorHandler = (error: unknown, _req: Request, res: Response, _next: NextFunction) => {
+const errorHandler = (error: unknown, req: Request, res: Response, _next: NextFunction) => {
+  const reqLogger = req.log ?? logger;
+
   if (error instanceof ApiError) {
+    if (error.statusCode >= 500) {
+      reqLogger.error({ err: error }, error.message);
+    }
+
     return res.status(error.statusCode).json({
       success: false,
       statusCode: error.statusCode,
@@ -45,7 +52,7 @@ const errorHandler = (error: unknown, _req: Request, res: Response, _next: NextF
     });
   }
 
-  console.error(error);
+  reqLogger.error({ err: error }, 'Unhandled server error');
 
   return res.status(500).json({
     success: false,

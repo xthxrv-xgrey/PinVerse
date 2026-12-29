@@ -20,7 +20,7 @@ const userOrIpKey = (req: Request): string => {
 
 export const searchPinsLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 30,
+  limit: 100,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   handler: sendRateLimitError,
