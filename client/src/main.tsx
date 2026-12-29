@@ -1,17 +1,16 @@
 import { createRoot } from "react-dom/client";
 import { AlertCircle, Check, Info } from "lucide-react";
 import { Toaster } from "sonner";
-import { inject } from "@vercel/analytics";
+import { Analytics } from "@vercel/analytics/react";
 import "./index.css";
 import { Provider } from "react-redux";
 import { store } from "./app/store.ts";
 import AppRoutes from "./app/routes/AppRoutes.tsx";
 
-inject();
-
 createRoot(document.getElementById("root")!).render(
   <Provider store={store}>
     <AppRoutes />
+    <Analytics />
     <Toaster
       theme="light"
       position="bottom-right"
