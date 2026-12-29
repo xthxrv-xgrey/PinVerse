@@ -1,5 +1,12 @@
 import { api } from "@/libs/axios";
 
+export interface PinAuthor {
+  _id: string;
+  name: string;
+  username: string;
+  avatar: string;
+}
+
 export interface Pin {
   _id: string;
   userId: string;
@@ -9,6 +16,7 @@ export interface Pin {
   height: number;
   embeddingStatus: "pending" | "ready" | "failed";
   createdAt: string;
+  author?: PinAuthor | null;
 }
 
 export interface FeedPage {
@@ -19,24 +27,50 @@ export interface FeedPage {
 const BASE = "/api/v1/pins";
 
 export const pinsApi = {
-  getFeed: async (cursor: string | null): Promise<FeedPage> => {
-    const res = await api.get(BASE, { params: cursor ? { cursor } : {} });
+  getFeed: async (
+    cursor: string | null,
+    signal?: AbortSignal,
+  ): Promise<FeedPage> => {
+    const res = await api.get(BASE, {
+      params: cursor ? { cursor } : {},
+      signal,
+    });
     return res.data.data;
   },
 
-  getById: async (id: string): Promise<Pin> => {
-    const res = await api.get(`${BASE}/${id}`);
+  getById: async (id: string, signal?: AbortSignal): Promise<Pin> => {
+    const res = await api.get(`${BASE}/${id}`, { signal });
     return res.data.data.pin;
   },
 
-  getSimilar: async (id: string): Promise<Pin[]> => {
-    const res = await api.get(`${BASE}/${id}/similar`);
+  getSimilar: async (id: string, signal?: AbortSignal): Promise<Pin[]> => {
+    const res = await api.get(`${BASE}/${id}/similar`, { signal });
     return res.data.data.pins;
   },
 
-  search: async (q: string): Promise<Pin[]> => {
-    const res = await api.get(`${BASE}/search`, { params: { q } });
+  search: async (q: string, signal?: AbortSignal): Promise<Pin[]> => {
+    const res = await api.get(`${BASE}/search`, { params: { q }, signal });
     return res.data.data.pins;
+  },
+
+  searchByImage: async (file: File, signal?: AbortSignal): Promise<Pin[]> => {
+    const form = new FormData();
+    form.append("image", file);
+    const res = await api.post(`${BASE}/search/image`, form, {
+      timeout: 30_000,
+      signal,
+    });
+    return res.data.data.pins;
+  },
+
+  generateTitle: async (file: File, signal?: AbortSignal): Promise<string> => {
+    const form = new FormData();
+    form.append("image", file);
+    const res = await api.post(`${BASE}/generate-title`, form, {
+      timeout: 30_000,
+      signal,
+    });
+    return String(res.data?.data?.title ?? "").trim().slice(0, 100);
   },
 
   create: async (form: FormData): Promise<Pin> => {

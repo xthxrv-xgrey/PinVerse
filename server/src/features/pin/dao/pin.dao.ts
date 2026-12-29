@@ -2,6 +2,7 @@ import mongoose, { Types } from 'mongoose';
 import { PinModel } from '../models/pin.model.js';
 import { BoardModel } from '#features/board/models/board.model.js';
 import { BoardPinModel } from '#features/board/models/board-pin.model.js';
+import { UserModel } from '#features/user/models/user.model.js';
 
 type NewPin = {
   userId: string;
@@ -36,7 +37,26 @@ const findByVector = (queryVector: number[], limit = SEARCH_LIMIT) =>
 export const pinDao = {
   create: (data: NewPin) => PinModel.create(data),
 
-  findById: (id: string) => PinModel.findById(id).lean(),
+  findById: async (id: string) => {
+    const pin = await PinModel.findById(id).lean();
+    if (!pin) return null;
+
+    const author = await UserModel.findById(pin.userId)
+      .select('_id name username avatar')
+      .lean();
+
+    return {
+      ...pin,
+      author: author
+        ? {
+            _id: author._id,
+            name: author.name,
+            username: author.username,
+            avatar: author.avatar,
+          }
+        : null,
+    };
+  },
 
   findFeed: (limit: number, cursor?: string) =>
     PinModel.find(cursor ? { _id: { $lt: cursor } } : {})

@@ -1,5 +1,7 @@
 import dotenv from 'dotenv';
-dotenv.config();
+import logger from './logger.js';
+
+dotenv.config({ quiet: true });
 
 const requiredEnvFields = [
   'PORT',
@@ -22,7 +24,7 @@ const requiredEnvFields = [
 const missingFields = requiredEnvFields.filter((field) => !process.env[field]);
 
 if (missingFields.length > 0) {
-  console.error(`❌ Missing required environment variables: ${missingFields.join(', ')}`);
+  logger.error({ missingFields }, 'Missing required environment variables');
 
   process.exit(1);
 }
@@ -30,7 +32,7 @@ if (missingFields.length > 0) {
 const port = Number(process.env.PORT);
 
 if (Number.isNaN(port) || port <= 0) {
-  console.error('❌ PORT must be a valid positive number.');
+  logger.error('PORT must be a valid positive number.');
   process.exit(1);
 }
 

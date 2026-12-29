@@ -1,6 +1,8 @@
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import AvatarEditor from "../components/AvatarEditor";
+import ProfileForm from "../components/ProfileForm";
 
 const Settings = () => {
   const { user, logout, isLoading } = useAuth();
@@ -15,8 +17,8 @@ const Settings = () => {
   };
 
   return (
-    <div className="mx-auto max-w-3xl py-8 sm:py-12">
-      <header className="mb-10 border-b border-border pb-6">
+    <div className="mx-auto max-w-3xl space-y-6 py-8 sm:py-12">
+      <header className="mb-4 border-b border-border pb-6">
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-subtle-foreground">
           Account
         </p>
@@ -24,10 +26,17 @@ const Settings = () => {
           Settings
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          Manage your session on this device
+          Manage your profile and session
           {user ? ` · @${user.username}` : ""}.
         </p>
       </header>
+
+      {user && (
+        <>
+          <AvatarEditor currentAvatar={user.avatar} name={user.name} />
+          <ProfileForm user={user} />
+        </>
+      )}
 
       <section className="rounded-[var(--radius-card)] border border-border bg-background p-6 sm:p-8">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
@@ -46,11 +55,11 @@ const Settings = () => {
           <button
             type="button"
             disabled={isLoading}
-            onClick={handleLogout}
+            onClick={() => void handleLogout()}
             className="inline-flex h-11 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             <LogOut size={15} strokeWidth={2} aria-hidden="true" />
-            LogOut
+            Log out
           </button>
         </div>
       </section>

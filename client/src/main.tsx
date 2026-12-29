@@ -5,17 +5,21 @@ import { Toaster } from "sonner";
 import { inject } from "@vercel/analytics";
 import "./index.css";
 import { Provider } from "react-redux";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { store } from "./app/store.ts";
+import { queryClient } from "./libs/queryClient.ts";
 import AppRoutes from "./app/routes/AppRoutes.tsx";
 import InstallPrompt from "./features/pwa/InstallPrompt.tsx";
 
 inject();
 
 createRoot(document.getElementById("root")!).render(
-  <Provider store={store}>
-    <AppRoutes />
-    <InstallPrompt />
-    <Toaster
+  <QueryClientProvider client={queryClient}>
+    <Provider store={store}>
+      <AppRoutes />
+      <InstallPrompt />
+      <Toaster
       theme="light"
       position="bottom-right"
       offset={{ bottom: 24, right: 24 }}
@@ -43,5 +47,7 @@ createRoot(document.getElementById("root")!).render(
         },
       }}
     />
-  </Provider>,
+    </Provider>
+    {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
+  </QueryClientProvider>,
 );
