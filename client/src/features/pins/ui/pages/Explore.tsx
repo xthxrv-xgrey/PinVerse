@@ -1,10 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
-import { toast } from "sonner";
 import { ArrowRight, Image as ImageIcon, TrendingUp } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { useSearchByImageMutation } from "@/features/pins/queries/useSearchByImageMutation";
-import { validateImageFile } from "@/features/pins/utils/imageFile";
+import { useImageSearch } from "@/features/pins/context/imageSearchContext";
 import ExploreCategories from "@/features/pins/ui/components/explore/ExploreCategories";
 import ExploreHero from "@/features/pins/ui/components/explore/ExploreHero";
 import ExploreSearchResults from "@/features/pins/ui/components/explore/ExploreSearchResults";
@@ -18,58 +16,29 @@ const Explore = () => {
   const q = params.get("q")?.trim() ?? "";
   const { isAuthenticated, isLoading: authLoading } = useAuth();
 
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState("");
-  const [imageError, setImageError] = useState<string | null>(null);
-
-  const imageSearch = useSearchByImageMutation();
-  const { search: runImageSearch, cancel: cancelImageSearch } = imageSearch;
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
-  const handleGuestAttempt = useCallback(() => {
-    const message = "Please sign in to search by image.";
-    setImageError(message);
-    toast.info(message);
-  }, []);
+  const {
+    file: imageFile,
+    previewUrl,
+    pins,
+    isPending,
+    isError,
+    error,
+    validationError,
+    selectFile,
+    retry,
+    clear: clearImageSearch,
+    notifyGuest,
+  } = useImageSearch();
 
   const handleSelectFile = useCallback(
-    (file: File) => {
-      if (!isAuthenticated) {
-        handleGuestAttempt();
-        return;
-      }
-
-      const validationError = validateImageFile(file);
-      if (validationError) {
-        setImageError(validationError);
-        toast.error(validationError);
-        return;
-      }
-
-      setImageError(null);
-      setImageFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-
-      if (q) {
+    (picked: File) => {
+      const started = selectFile(picked);
+      if (started && q) {
         setParams({});
       }
-
-      runImageSearch(file);
     },
-    [isAuthenticated, handleGuestAttempt, q, setParams, runImageSearch],
+    [selectFile, q, setParams],
   );
-
-  const handleClearImage = useCallback(() => {
-    cancelImageSearch();
-    setImageFile(null);
-    setPreviewUrl("");
-    setImageError(null);
-  }, [cancelImageSearch]);
 
   // Allow pasting an image (Ctrl+V / Cmd+V) when not typing inside a form control.
   useEffect(() => {
@@ -109,14 +78,14 @@ const Explore = () => {
       <ImageSearchResults
         file={imageFile}
         previewUrl={previewUrl}
-        pins={imageSearch.pins}
-        isPending={imageSearch.isPending}
-        isError={imageSearch.isError}
-        error={imageSearch.error}
-        validationError={imageError}
+        pins={pins}
+        isPending={isPending}
+        isError={isError}
+        error={error}
+        validationError={validationError}
         onReplaceFile={handleSelectFile}
-        onRetry={() => runImageSearch(imageFile)}
-        onClear={handleClearImage}
+        onRetry={retry}
+        onClear={clearImageSearch}
       />
     );
   }
@@ -129,9 +98,9 @@ const Explore = () => {
         <ImageSearchPanel
           isAuthenticated={isAuthenticated}
           authLoading={authLoading}
-          errorMessage={imageError}
+          errorMessage={validationError}
           onSelectFile={handleSelectFile}
-          onGuestAttempt={handleGuestAttempt}
+          onGuestAttempt={notifyGuest}
         />
 
         <ExploreCategories />
