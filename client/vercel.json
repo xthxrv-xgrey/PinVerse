@@ -1,21 +1,8 @@
 {
-  "functions": {
-    "api/preview.ts": {
-      "includeFiles": "dist/index.html"
-    }
-  },
   "rewrites": [
     {
       "source": "/api/:path*",
       "destination": "https://pinverse-u96d.onrender.com/api/:path*"
-    },
-    {
-      "source": "/pin/:pinId",
-      "destination": "/api/preview?type=pin&id=:pinId"
-    },
-    {
-      "source": "/u/:username",
-      "destination": "/api/preview?type=profile&id=:username"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
