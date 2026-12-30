@@ -7,4 +7,5 @@ export const pinKeys = {
   similar: (id: string) => [...pinKeys.similars(), id] as const,
   searches: () => [...pinKeys.all, "search"] as const,
   search: (q: string) => [...pinKeys.searches(), q.toLowerCase()] as const,
+  comments: (pinId: string) => [...pinKeys.all, "comments", pinId] as const,
 };

@@ -88,6 +88,7 @@ export const useDeletePinMutation = () => {
       );
       queryClient.removeQueries({ queryKey: pinKeys.detail(deletedId) });
       queryClient.removeQueries({ queryKey: pinKeys.similar(deletedId) });
+      queryClient.removeQueries({ queryKey: pinKeys.comments(deletedId) });
       void queryClient.invalidateQueries({ queryKey: boardKeys.all });
       void queryClient.invalidateQueries({
         queryKey: [...userKeys.all, "boards"],

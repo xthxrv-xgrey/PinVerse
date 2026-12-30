@@ -24,6 +24,7 @@ import {
   useToggleLikeMutation,
 } from "@/features/pins/queries/usePinMutations";
 import PinGrid from "@/features/pins/ui/components/PinGrid";
+import PinComments from "@/features/pins/ui/components/PinComments";
 import PinGridSkeleton from "@/features/pins/ui/components/PinGridSkeleton";
 import StateView from "@/features/pins/ui/components/StateView";
 import ConfirmDialog from "@/shared/components/ConfirmDialog";
@@ -354,6 +355,8 @@ const PinDetails = () => {
           </div>
         </div>
       </article>
+
+      <PinComments pinId={current._id} pinOwnerId={current.userId} />
 
       <section className="mt-14 border-t border-border pt-10">
         <div className="mb-4 flex flex-col items-center text-center">

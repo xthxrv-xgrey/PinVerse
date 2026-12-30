@@ -26,6 +26,20 @@ export interface LikeResult {
   likedByMe: boolean;
 }
 
+export interface PinComment {
+  _id: string;
+  pinId: string;
+  userId: string;
+  text: string;
+  createdAt: string;
+  author?: PinAuthor | null;
+}
+
+export interface CommentsPage {
+  comments: PinComment[];
+  nextCursor: string | null;
+}
+
 export interface FeedPage {
   pins: Pin[];
   nextCursor: string | null;
@@ -101,5 +115,26 @@ export const pinsApi = {
 
   recordView: async (id: string): Promise<void> => {
     await api.post(`${BASE}/${id}/view`);
+  },
+
+  getComments: async (
+    pinId: string,
+    cursor: string | null,
+    signal?: AbortSignal,
+  ): Promise<CommentsPage> => {
+    const res = await api.get(`${BASE}/${pinId}/comments`, {
+      params: cursor ? { cursor } : {},
+      signal,
+    });
+    return res.data.data;
+  },
+
+  createComment: async (pinId: string, text: string): Promise<PinComment> => {
+    const res = await api.post(`${BASE}/${pinId}/comments`, { text });
+    return res.data.data.comment;
+  },
+
+  deleteComment: async (pinId: string, commentId: string): Promise<void> => {
+    await api.delete(`${BASE}/${pinId}/comments/${commentId}`);
   },
 };
