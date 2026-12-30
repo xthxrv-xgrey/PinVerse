@@ -64,11 +64,60 @@ export const pinDao = {
     };
   },
 
-  findFeed: (limit: number, cursor?: string) =>
-    PinModel.find(cursor ? { _id: { $lt: cursor } } : {})
+  findFeed: (limit: number, cursor?: string, excludeIds?: string[]) => {
+    const filter: Record<string, unknown> = {};
+    if (cursor) filter._id = { $lt: cursor };
+    if (excludeIds?.length) {
+      filter._id = {
+        ...(typeof filter._id === 'object' && filter._id ? filter._id : {}),
+        $nin: excludeIds.map((id) => new Types.ObjectId(id)),
+      };
+    }
+
+    return PinModel.find(filter)
       .sort({ _id: -1 })
       .limit(limit)
+      .select('-embedding -publicId')
+      .lean();
+  },
+
+  findByIds: (ids: string[]) =>
+    PinModel.find({ _id: { $in: ids.map((id) => new Types.ObjectId(id)) } })
+      .select('-embedding -publicId')
       .lean(),
+
+  findEmbeddingsByIds: (ids: string[]) =>
+    PinModel.find({
+      _id: { $in: ids.map((id) => new Types.ObjectId(id)) },
+      embeddingStatus: 'ready',
+    })
+      .select('_id embedding')
+      .lean(),
+
+  findSimilarForFeed: (seedId: string, queryVector: number[], limit: number) =>
+    PinModel.aggregate([
+      {
+        $vectorSearch: {
+          index: 'pin_vector',
+          path: 'embedding',
+          queryVector,
+          numCandidates: VECTOR_CANDIDATES,
+          limit: limit + 1,
+        },
+      },
+      {
+        $match: {
+          _id: { $ne: new Types.ObjectId(seedId) },
+        },
+      },
+      { $limit: limit },
+      {
+        $project: {
+          _id: 1,
+          userId: 1,
+        },
+      },
+    ]),
 
   findEmbedding: (id: string) => PinModel.findById(id).select('+embedding').lean(),
 

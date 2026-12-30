@@ -110,7 +110,7 @@ export const userPinsLimiter = createLimiter(RATE_LIMITS.userPins, ipKey);
 export const userBoardsLimiter = createLimiter(RATE_LIMITS.userBoards, ipKey);
 
 // Pin limiters
-export const feedLimiter = createLimiter(RATE_LIMITS.feed, ipKey);
+export const feedLimiter = createOptionalAuthLimiter(RATE_LIMITS.feed);
 export const searchPinsLimiter = createLimiter(RATE_LIMITS.searchPins, ipKey);
 export const imageSearchLimiter = createLimiter(RATE_LIMITS.imageSearch, userOrIpKey);
 export const generateTitleLimiter = createLimiter(RATE_LIMITS.generateTitle, userOrIpKey);

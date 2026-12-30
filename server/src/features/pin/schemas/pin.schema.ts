@@ -13,8 +13,18 @@ export const pinIdParamsSchema = z.object({
   id: objectIdSchema,
 });
 
+const feedCursorSchema = z
+  .string()
+  .refine(
+    (val) =>
+      /^[0-9a-fA-F]{24}$/.test(val) ||
+      /^p:[0-9a-zA-Z]{1,32}:\d+$/.test(val) ||
+      /^l:[0-9a-zA-Z]{1,32}(?::[0-9a-fA-F]{24})?$/.test(val),
+    'Invalid cursor'
+  );
+
 export const feedQuerySchema = z.object({
-  cursor: z.preprocess((val) => (val === '' ? undefined : val), objectIdSchema.optional()),
+  cursor: z.preprocess((val) => (val === '' ? undefined : val), feedCursorSchema.optional()),
 });
 
 export const searchPinsQuerySchema = z.object({

@@ -25,7 +25,7 @@ export const RATE_LIMITS = {
   deleteComment: { windowMs: 60 * 1000, limit: 30, prefix: 'rl:delete-comment:' },
 
   // Public & authenticated reads
-  feed: { windowMs: 60 * 1000, limit: 600, prefix: 'rl:feed:' },
+  feed: { windowMs: 60 * 1000, userLimit: 120, guestLimit: 600, prefix: 'rl:feed:' },
   searchPins: { windowMs: 60 * 1000, limit: 150, prefix: 'rl:search-pins:' },
   getPin: { windowMs: 60 * 1000, userLimit: 120, guestLimit: 600, prefix: 'rl:get-pin:' },
   similarPins: { windowMs: 60 * 1000, limit: 300, prefix: 'rl:similar-pins:' },

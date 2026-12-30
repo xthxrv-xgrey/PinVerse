@@ -38,7 +38,7 @@ import {
 const router = Router();
 
 // Feed
-router.get('/', feedLimiter, asyncHandler(getFeed));
+router.get('/', optionalAuth, feedLimiter, asyncHandler(getFeed));
 
 // Search
 router.get('/search', searchPinsLimiter, asyncHandler(searchPins));
