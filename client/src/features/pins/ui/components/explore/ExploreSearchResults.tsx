@@ -7,7 +7,6 @@ import PinGrid from "@/features/pins/ui/components/PinGrid";
 import PinGridSkeleton from "@/features/pins/ui/components/PinGridSkeleton";
 import { BrandLockup } from "@/shared/components/BrandLogo";
 import ExplorePeopleResults from "./ExplorePeopleResults";
-import ExploreTags from "./ExploreTags";
 
 type SearchTab = "pins" | "people";
 
@@ -106,10 +105,6 @@ const ExploreSearchResults = ({
           <ExplorePeopleResults query={query} />
         ) : (
           <>
-            <div className="mb-8 border-b border-border pb-6">
-              <ExploreTags active={query} />
-            </div>
-
             {isPending ? (
               <PinGridSkeleton />
             ) : isError ? (

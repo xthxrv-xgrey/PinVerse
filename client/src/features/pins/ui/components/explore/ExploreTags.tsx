@@ -1,38 +1,18 @@
 import { Link } from "react-router";
 import { EXPLORE_TAGS, exploreSearchUrl } from "./exploreData";
 
-interface ExploreTagsProps {
-  active: string;
-}
-
-const ExploreTags = ({ active }: ExploreTagsProps) => {
+const ExploreTags = () => {
   return (
-    <div className="flex flex-wrap gap-2">
-      {EXPLORE_TAGS.map((tag) => {
-        const selected = active.toLowerCase() === tag.toLowerCase();
-
-        return (
-          <Link
-            key={tag}
-            to={exploreSearchUrl(tag)}
-            aria-current={selected ? "true" : undefined}
-            className={`rounded-[var(--radius-control)] border px-3.5 py-2 text-xs font-semibold tracking-[0.02em] transition-colors duration-150 sm:text-[13px] ${
-              selected
-                ? "border-foreground bg-foreground text-background"
-                : "border-border bg-background text-foreground hover:border-foreground hover:bg-surface"
-            }`}
-          >
-            <span
-              className={
-                selected ? "text-background/60" : "text-subtle-foreground"
-              }
-            >
-              #
-            </span>{" "}
-            {tag}
-          </Link>
-        );
-      })}
+    <div className="-mx-6 flex max-w-[calc(100%+3rem)] flex-nowrap gap-2 overflow-x-auto px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:-mx-10 sm:max-w-[calc(100%+5rem)] sm:px-10 md:mx-0 md:max-w-none md:flex-wrap md:overflow-visible md:px-0">
+      {EXPLORE_TAGS.map((tag) => (
+        <Link
+          key={tag}
+          to={exploreSearchUrl(tag)}
+          className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-[var(--radius-control)] border border-border bg-background px-3.5 py-2 text-xs font-semibold tracking-[0.02em] text-foreground transition-colors duration-150 hover:border-foreground hover:bg-surface sm:text-[13px] md:inline md:min-h-0"
+        >
+          <span className="text-subtle-foreground">#</span> {tag}
+        </Link>
+      ))}
     </div>
   );
 };

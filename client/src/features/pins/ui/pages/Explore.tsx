@@ -127,7 +127,7 @@ const Explore = () => {
             </span>
           </div>
 
-          <ExploreTags active="" />
+          <ExploreTags />
         </section>
 
         <section className="flex flex-col items-start justify-between gap-6 rounded-[var(--radius-card)] border border-foreground bg-background px-6 py-8 sm:flex-row sm:items-center sm:px-10 sm:py-9">
