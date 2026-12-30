@@ -24,21 +24,13 @@ import boardRouter from '#features/board/board.router.js';
 // Initialize Express app
 const app = express();
 
-// Trust the first proxy (Render) so req.ip and rate limiting see the real client IP
-app.set('trust proxy', 1);
+// Trust 3 proxies: Cloudflare + Render internal (and Vercel on site requests).
+// Chain: site = real, vercel, cloudflare, render-internal; direct = fake, real, cloudflare, render-internal.
+// Prevents X-Forwarded-For spoofing on direct Render calls (pinverse.in sees Vercel's IP until api.pinverse.in).
+app.set('trust proxy', 3);
 
 // Global middleware
 app.use(httpLogger);
-app.use((req: Request, _res: Response, next: NextFunction) => {
-  req.log.info(
-    {
-      ip: req.ip,
-      xForwardedFor: req.get('x-forwarded-for'),
-    },
-    'Temporary IP debug'
-  );
-  next();
-});
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
