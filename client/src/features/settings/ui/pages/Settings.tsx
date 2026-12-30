@@ -1,4 +1,5 @@
 import { LogOut } from "lucide-react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import AvatarEditor from "../components/AvatarEditor";
@@ -63,6 +64,15 @@ const Settings = () => {
           </button>
         </div>
       </section>
+
+      <div className="pt-2 text-center">
+        <Link
+          to="/privacy"
+          className="text-xs font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+        >
+          Privacy Policy
+        </Link>
+      </div>
     </div>
   );
 };

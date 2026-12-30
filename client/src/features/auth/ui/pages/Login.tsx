@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router";
 import { BRAND_TAGLINE, BrandLockup } from "@/shared/components/BrandLogo";
 
 const apiBaseUrl = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
@@ -89,6 +90,15 @@ const Login = () => {
 
           <p className="mt-8 border-t border-border pt-5 text-[11px] uppercase tracking-[0.16em] text-subtle-foreground lg:hidden">
             {BRAND_TAGLINE}
+          </p>
+
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            <Link
+              to="/privacy"
+              className="underline underline-offset-4 transition-colors hover:text-foreground"
+            >
+              Privacy Policy
+            </Link>
           </p>
         </div>
       </main>
