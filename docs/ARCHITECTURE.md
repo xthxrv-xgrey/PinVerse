@@ -151,7 +151,7 @@ sequenceDiagram
 | `GET /api/v1/users/:username` | Public | 600 / 1m (IP) | Public user profile |
 | `GET /api/v1/users/:username/pins` | Public | 600 / 1m (IP) | Paginated user pins |
 | `GET /api/v1/users/:username/boards` | Public | 600 / 1m (IP) | User's public boards |
-| `GET /api/v1/pins` | Public | 600 / 1m (IP) | Paginated home feed |
+| `GET /api/v1/pins` | Optional | 120 / 1m (user) or 600 / 1m (IP) | Paginated home feed (personalised via Redis + vector search for active users, latest fallback) |
 | `GET /api/v1/pins/search` | Public | 150 / 1m (IP) | Vector text search |
 | `POST /api/v1/pins/search/image` | Private | 15 / 1m (user) | Vector image search |
 | `POST /api/v1/pins/generate-title` | Private | 15 / 1m (user) | AI pin title generation |
@@ -181,3 +181,4 @@ sequenceDiagram
 - **Trust proxy = 3**: The client calls `https://api.pinverse.in` directly (passing through Cloudflare and Render's internal proxy chain), so `trust proxy = 3` prevents `X-Forwarded-For` spoofing while seeing the real client IP.
 - **Cloudinary & MongoDB Atlas Vector Search**: Media stored on Cloudinary (`publicId` hidden from API responses); 768-d Gemini embeddings stored on `Pin` documents, with a one-time startup retry for `failed` or stale `pending` pins.
 - **Likes, views & comments**: `Like` is unique on `(userId, pinId)` and supports idempotent `PUT`/`DELETE`. `PinView` is unique on `(userId, pinId)` with a 30-day TTL index on `viewedAt`. `Comment` stores plain text (max 300 chars), moderated fail-closed before save, deletable by comment author or pin owner. Deleting a pin removes its `BoardPin`, `Like`, `PinView`, and `Comment` documents in the same MongoDB transaction.
+- **Personalised feed**: `GET /api/v1/pins` uses `optionalAuth` with zero Gemini calls. For active users, recent saves (5), likes (3), and views (1) are scored with recency decay (`1 / (1 + ageDays / 7)`); comments do not count. Up to 5 seeds with ready embeddings run `$vectorSearch` in parallel, excluding own and saved pins from recommendations only. Results are interleaved ~7 similar : 3 latest (up to 100 unique IDs) and cached in Redis at `feed:user:<userId>` (`{ feedId, ids }`, TTL 10m refreshed on read). Cursors encode `p:<feedId>:<offset>` so expired or rebuilt lists never reuse old offsets, then continue from the newest pin (`l:<feedId>[:<lastId>]`) skipping cached IDs. Redis or vector failures fall back to the latest feed. Client query keys are scoped by `userId` or `"guest"`.
