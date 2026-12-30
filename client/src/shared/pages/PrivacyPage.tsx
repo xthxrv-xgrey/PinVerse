@@ -52,6 +52,18 @@ const PrivacyPage = () => {
 
       <section className="space-y-4 rounded-[var(--radius-card)] border border-border bg-background p-6 sm:p-8">
         <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-foreground">
+          Followers &amp; Following Lists
+        </h2>
+        <p className="text-sm leading-7 text-muted-foreground">
+          By default, your follower and following lists are public. You can set
+          them to private in Settings so only you can view them. Follower and
+          following counts remain visible to everyone, and you may still appear
+          in other people&apos;s public lists.
+        </p>
+      </section>
+
+      <section className="space-y-4 rounded-[var(--radius-card)] border border-border bg-background p-6 sm:p-8">
+        <h2 className="font-display text-xl font-bold tracking-[-0.02em] text-foreground">
           Uploads &amp; Moderation
         </h2>
         <p className="text-sm leading-7 text-muted-foreground">

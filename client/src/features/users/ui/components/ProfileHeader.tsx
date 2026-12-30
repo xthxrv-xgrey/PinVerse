@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import { CircleUserRound, Pencil, UserCheck, UserPlus } from "lucide-react";
@@ -5,6 +6,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { getApiErrorMessage } from "@/libs/apiError";
 import type { PublicUser } from "@/features/users/api/users.api";
 import { useToggleFollowMutation } from "@/features/users/queries/useUserMutations";
+import FollowListDialog from "./FollowListDialog";
 
 interface ProfileHeaderProps {
   profile: PublicUser;
@@ -15,6 +17,9 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const toggleFollow = useToggleFollowMutation(profile.username);
+  const [openList, setOpenList] = useState<"followers" | "following" | null>(
+    null,
+  );
 
   const followerCount = profile.followerCount ?? 0;
   const followingCount = profile.followingCount ?? 0;
@@ -66,18 +71,26 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
             @{profile.username}
           </p>
           <div className="mt-2.5 flex items-center gap-4 text-xs text-muted-foreground">
-            <span>
+            <button
+              type="button"
+              onClick={() => setOpenList("followers")}
+              className="transition-colors hover:text-foreground hover:underline"
+            >
               <strong className="font-semibold tabular-nums text-foreground">
                 {followerCount}
               </strong>{" "}
               {followerCount === 1 ? "follower" : "followers"}
-            </span>
-            <span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpenList("following")}
+              className="transition-colors hover:text-foreground hover:underline"
+            >
               <strong className="font-semibold tabular-nums text-foreground">
                 {followingCount}
               </strong>{" "}
               following
-            </span>
+            </button>
           </div>
           {profile.bio && (
             <p className="mt-3 max-w-xl whitespace-pre-line text-sm leading-6 text-foreground/85">
@@ -118,6 +131,15 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
             </>
           )}
         </button>
+      )}
+
+      {openList && (
+        <FollowListDialog
+          open
+          username={profile.username}
+          kind={openList}
+          onClose={() => setOpenList(null)}
+        />
       )}
     </header>
   );

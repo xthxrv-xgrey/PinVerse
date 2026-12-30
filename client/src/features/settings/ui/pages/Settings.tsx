@@ -1,12 +1,32 @@
-import { LogOut } from "lucide-react";
+import { Lock, LogOut } from "lucide-react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { getApiErrorMessage } from "@/libs/apiError";
+import { useUpdateProfileMutation } from "@/features/users/queries/useUserMutations";
 import AvatarEditor from "../components/AvatarEditor";
 import ProfileForm from "../components/ProfileForm";
 
 const Settings = () => {
   const { user, logout, isLoading } = useAuth();
+  const updateProfile = useUpdateProfileMutation();
+
+  const handleToggleFollowListsPrivacy = async () => {
+    if (!user || updateProfile.isPending) return;
+    const nextValue = !user.followListsPrivate;
+    try {
+      await updateProfile.mutateAsync({ followListsPrivate: nextValue });
+      toast.success(
+        nextValue
+          ? "Follower and following lists are now private"
+          : "Follower and following lists are now public",
+      );
+    } catch (err) {
+      toast.error(
+        getApiErrorMessage(err, "Couldn't update privacy setting. Try again."),
+      );
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -36,6 +56,50 @@ const Settings = () => {
         <>
           <AvatarEditor currentAvatar={user.avatar} name={user.name} />
           <ProfileForm user={user} />
+
+          <section className="rounded-[var(--radius-card)] border border-border bg-background p-6 sm:p-8">
+            <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-subtle-foreground">
+                  Privacy
+                </p>
+                <h2 className="mt-1.5 flex items-center gap-2 font-display text-xl font-bold tracking-[-0.02em] text-foreground">
+                  <Lock size={17} strokeWidth={1.8} aria-hidden="true" />
+                  Private follower &amp; following lists
+                </h2>
+                <p className="mt-1 max-w-lg text-sm text-muted-foreground">
+                  Only you can see who follows you and who you follow. Counts
+                  stay visible to everyone. You may still appear in other
+                  people&apos;s public lists.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(user.followListsPrivate)}
+                disabled={updateProfile.isPending}
+                onClick={() => void handleToggleFollowListsPrivacy()}
+                className={
+                  user.followListsPrivate
+                    ? "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-foreground bg-foreground transition-colors disabled:opacity-50"
+                    : "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-border bg-surface transition-colors disabled:opacity-50"
+                }
+              >
+                <span className="sr-only">
+                  Toggle private follower and following lists
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={
+                    user.followListsPrivate
+                      ? "inline-block h-5 w-5 translate-x-6 rounded-full bg-background transition-transform"
+                      : "inline-block h-5 w-5 translate-x-1 rounded-full bg-foreground transition-transform"
+                  }
+                />
+              </button>
+            </div>
+          </section>
         </>
       )}
 

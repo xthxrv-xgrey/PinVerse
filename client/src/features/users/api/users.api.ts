@@ -8,9 +8,22 @@ export interface PublicUser {
   username: string;
   avatar: string;
   bio: string;
+  followListsPrivate?: boolean;
   followerCount?: number;
   followingCount?: number;
   followedByMe?: boolean;
+}
+
+export interface FollowListUser {
+  name: string;
+  username: string;
+  avatar: string;
+  followedByMe: boolean;
+}
+
+export interface FollowListPage {
+  users: FollowListUser[];
+  nextCursor: string | null;
 }
 
 export interface FollowResult {
@@ -29,6 +42,7 @@ export interface UpdateProfilePayload {
   name?: string;
   bio?: string;
   username?: string;
+  followListsPrivate?: boolean;
 }
 
 const BASE = "/api/v1/users";
@@ -97,5 +111,29 @@ export const usersApi = {
   ): Promise<UserSearchResult[]> => {
     const res = await api.get(`${BASE}/search`, { params: { q }, signal });
     return res.data.data.users;
+  },
+
+  getFollowers: async (
+    username: string,
+    cursor: string | null,
+    signal?: AbortSignal,
+  ): Promise<FollowListPage> => {
+    const res = await api.get(
+      `${BASE}/${encodeURIComponent(username)}/followers`,
+      { params: cursor ? { cursor } : {}, signal },
+    );
+    return res.data.data;
+  },
+
+  getFollowing: async (
+    username: string,
+    cursor: string | null,
+    signal?: AbortSignal,
+  ): Promise<FollowListPage> => {
+    const res = await api.get(
+      `${BASE}/${encodeURIComponent(username)}/following`,
+      { params: cursor ? { cursor } : {}, signal },
+    );
+    return res.data.data;
   },
 };

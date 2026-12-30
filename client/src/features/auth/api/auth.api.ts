@@ -7,6 +7,7 @@ export interface AuthUser {
   email: string;
   avatar: string;
   bio: string;
+  followListsPrivate?: boolean;
 }
 
 const BASE = "/api/v1/auth";

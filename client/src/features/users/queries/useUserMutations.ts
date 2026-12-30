@@ -1,9 +1,10 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "@/app/store";
 import { setUser } from "@/features/auth/state/authSlice";
 import {
   usersApi,
+  type FollowListPage,
   type PublicUser,
   type UpdateProfilePayload,
 } from "../api/users.api";
@@ -18,7 +19,7 @@ export const useUpdateProfileMutation = () => {
   return useMutation({
     mutationFn: (payload: UpdateProfilePayload) =>
       usersApi.updateProfile(payload),
-    onSuccess: (updated) => {
+    onSuccess: (updated, variables) => {
       const previousUsername = currentUser?.username;
       const usernameChanged =
         previousUsername !== undefined &&
@@ -47,7 +48,14 @@ export const useUpdateProfileMutation = () => {
         });
       }
 
-      queryClient.setQueryData(userKeys.profile(updated.username), updated);
+      // Merge into cached profile so followerCount, followingCount, and followedByMe are kept.
+      queryClient.setQueryData<PublicUser>(
+        userKeys.profile(updated.username),
+        (old) => (old ? { ...old, ...updated } : updated),
+      );
+      if (variables.followListsPrivate !== undefined) {
+        queryClient.removeQueries({ queryKey: userKeys.followLists() });
+      }
       void queryClient.invalidateQueries({ queryKey: pinKeys.details() });
     },
   });
@@ -107,6 +115,7 @@ export const useToggleFollowMutation = (username: string) => {
       }
     },
     onSuccess: (data) => {
+      const targetLower = username.toLowerCase();
       queryClient.setQueryData<PublicUser>(userKeys.profile(username), (old) =>
         old
           ? {
@@ -117,6 +126,26 @@ export const useToggleFollowMutation = (username: string) => {
             }
           : old,
       );
+      // Update this user's row in any cached follower/following list.
+      queryClient.setQueriesData<InfiniteData<FollowListPage, string | null>>(
+        { queryKey: userKeys.followLists() },
+        (old) => {
+          if (!old) return old;
+          return {
+            ...old,
+            pages: old.pages.map((page) => ({
+              ...page,
+              users: page.users.map((item) =>
+                item.username.toLowerCase() === targetLower
+                  ? { ...item, followedByMe: data.followedByMe }
+                  : item,
+              ),
+            })),
+          };
+        },
+      );
+      // If viewing own profile, invalidate it so own followingCount stays in sync.
+      void queryClient.invalidateQueries({ queryKey: userKeys.profiles() });
     },
   });
 };
