@@ -18,7 +18,7 @@ const HeaderNotificationsBell = () => {
       to="/notifications"
       aria-label={label}
       title={label}
-      className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-border bg-background text-foreground transition-colors duration-150 hover:border-foreground hover:bg-surface"
+      className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] border border-border bg-background text-foreground transition-colors duration-150 hover:border-foreground hover:bg-surface md:h-10 md:w-10"
     >
       <Bell size={18} strokeWidth={1.8} aria-hidden="true" />
       {count > 0 && (

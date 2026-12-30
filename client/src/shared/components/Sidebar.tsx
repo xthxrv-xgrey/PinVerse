@@ -1,7 +1,9 @@
 import {
   BookmarkCheck,
+  CircleUserRound,
   Compass,
   House,
+  LogIn,
   Plus,
   Settings,
   type LucideIcon,
@@ -22,7 +24,7 @@ interface NavItem {
 
 const Sidebar = () => {
   const { pathname, search } = useLocation();
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
 
   const matchesPath = (path: string) =>
     path === "/"
@@ -69,6 +71,11 @@ const Sidebar = () => {
   ];
 
   const isSettingsActive = matchesPath("/settings");
+  const isOwnProfileActive = Boolean(
+    user &&
+      pathname.toLowerCase() === `/u/${user.username}`.toLowerCase() &&
+      new URLSearchParams(search).get("tab") !== "boards",
+  );
 
   return (
     <>
@@ -178,25 +185,59 @@ const Sidebar = () => {
             </Link>
           ))}
 
-          <Link
-            to="/settings"
-            aria-label="Settings"
-            title="Settings"
-            aria-current={isSettingsActive ? "page" : undefined}
-            className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] transition-colors duration-150 ${
-              isSettingsActive
-                ? "bg-surface text-foreground"
-                : "text-subtle-foreground hover:bg-surface hover:text-foreground"
-            }`}
-          >
-            <Settings size={20} strokeWidth={isSettingsActive ? 2.2 : 1.7} />
-            {isSettingsActive && (
-              <span
-                aria-hidden="true"
-                className="absolute -top-[10px] h-[2px] w-6 bg-foreground"
-              />
-            )}
-          </Link>
+          {!user && isLoading ? (
+            <div
+              aria-hidden="true"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)]"
+            >
+              <span className="skeleton-shimmer h-7 w-7 rounded-full border border-border" />
+            </div>
+          ) : user ? (
+            <Link
+              to={`/u/${user.username}`}
+              aria-label="Profile"
+              title="Profile"
+              aria-current={isOwnProfileActive ? "page" : undefined}
+              className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] transition-colors duration-150 ${
+                isOwnProfileActive
+                  ? "bg-surface text-foreground"
+                  : "text-subtle-foreground hover:bg-surface hover:text-foreground"
+              }`}
+            >
+              {user.avatar ? (
+                <img
+                  src={user.avatar}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className={`h-7 w-7 rounded-full object-cover ${
+                    isOwnProfileActive
+                      ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
+                      : "ring-1 ring-border"
+                  }`}
+                />
+              ) : (
+                <CircleUserRound
+                  size={21}
+                  strokeWidth={isOwnProfileActive ? 2.2 : 1.7}
+                />
+              )}
+              {isOwnProfileActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-[10px] h-[2px] w-6 bg-foreground"
+                />
+              )}
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              aria-label="Login"
+              title="Login"
+              className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-subtle-foreground transition-colors duration-150 hover:bg-surface hover:text-foreground"
+            >
+              <LogIn size={20} strokeWidth={1.7} />
+            </Link>
+          )}
         </div>
       </nav>
     </>

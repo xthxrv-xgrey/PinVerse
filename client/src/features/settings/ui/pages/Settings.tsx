@@ -1,7 +1,11 @@
 import { Lock, LogOut } from "lucide-react";
+import { useDispatch } from "react-redux";
 import { Link } from "react-router";
 import { toast } from "sonner";
+import type { AppDispatch } from "@/app/store";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { logoutAll } from "@/features/auth/state/authAction";
+import { useImageSearch } from "@/features/pins/context/imageSearchContext";
 import { getApiErrorMessage } from "@/libs/apiError";
 import { useUpdateProfileMutation } from "@/features/users/queries/useUserMutations";
 import AvatarEditor from "../components/AvatarEditor";
@@ -9,7 +13,19 @@ import ProfileForm from "../components/ProfileForm";
 
 const Settings = () => {
   const { user, logout, isLoading } = useAuth();
+  const dispatch = useDispatch<AppDispatch>();
+  const { clear: clearImageSearch } = useImageSearch();
   const updateProfile = useUpdateProfileMutation();
+
+  const handleLogoutAll = async () => {
+    try {
+      await dispatch(logoutAll()).unwrap();
+      clearImageSearch();
+      toast.success("Logged out of all devices");
+    } catch {
+      toast.error("Couldn't log out. Try again.");
+    }
+  };
 
   const handleToggleFollowListsPrivacy = async () => {
     if (!user || updateProfile.isPending) return;
@@ -117,15 +133,26 @@ const Settings = () => {
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={() => void handleLogout()}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <LogOut size={15} strokeWidth={2} aria-hidden="true" />
-            Log out
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => void handleLogout()}
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2.5 whitespace-nowrap rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors duration-150 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <LogOut size={15} strokeWidth={2} aria-hidden="true" />
+              Log out
+            </button>
+
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => void handleLogoutAll()}
+              className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[var(--radius-control)] border border-border bg-background px-5 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground transition-colors duration-150 hover:border-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Log out of all devices
+            </button>
+          </div>
         </div>
       </section>
 

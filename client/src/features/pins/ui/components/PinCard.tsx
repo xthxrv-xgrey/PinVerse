@@ -65,8 +65,8 @@ const PinCard = ({ pin }: PinCardProps) => {
 
       {/* Editorial caption scrim — visible on hover, keyboard focus, and touch devices */}
       {pin.title && !errored && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3.5 pb-3 pt-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
-          <p className="line-clamp-2 text-[13px] font-medium leading-snug text-white">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-2.5 pb-2 pt-6 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 md:from-black/80 md:via-black/35 md:px-3.5 md:pb-3 md:pt-10 [@media(hover:none)]:opacity-100">
+          <p className="truncate text-xs font-medium leading-snug text-white md:whitespace-normal md:line-clamp-2 md:text-[13px]">
             {pin.title}
           </p>
         </div>

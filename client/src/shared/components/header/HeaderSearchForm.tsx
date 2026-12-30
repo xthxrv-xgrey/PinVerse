@@ -48,10 +48,29 @@ const getSpeechRecognition = () => {
 };
 
 const iconButtonBase =
-  "relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-control)] border border-border bg-background text-muted-foreground transition-colors duration-150 hover:border-foreground hover:bg-foreground hover:text-background sm:h-9 sm:w-9";
+  "relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-control)] border border-border bg-background text-muted-foreground transition-colors duration-150 hover:border-foreground hover:bg-foreground hover:text-background md:h-9 md:w-9";
+
+const useIsDesktop = () => {
+  const [isDesktop, setIsDesktop] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 768px)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = (event: MediaQueryListEvent) =>
+      setIsDesktop(event.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  return isDesktop;
+};
 
 const HeaderSearchForm = () => {
   const navigate = useNavigate();
+  const isDesktop = useIsDesktop();
   const { isAuthenticated } = useAuth();
   const { selectFile, clear: clearImageSearch, notifyGuest } = useImageSearch();
 
@@ -175,7 +194,7 @@ const HeaderSearchForm = () => {
         e.preventDefault();
         submitSearch(query);
       }}
-      className={`group relative flex h-11 min-w-0 flex-1 items-center rounded-[var(--radius-control)] border px-2.5 transition-colors duration-150 sm:h-12 sm:px-3.5 ${
+      className={`group relative flex h-12 min-w-0 flex-1 items-center rounded-[var(--radius-control)] border px-2 transition-colors duration-150 md:h-12 md:px-3.5 ${
         listening
           ? "border-foreground bg-background ring-1 ring-foreground"
           : "border-border bg-surface hover:border-foreground/40 focus-within:border-foreground focus-within:bg-background"
@@ -194,10 +213,14 @@ const HeaderSearchForm = () => {
         value={listening ? transcript : query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={
-          listening ? "Listening..." : "Search frames, moods, aesthetics..."
+          listening
+            ? "Listening..."
+            : isDesktop
+              ? "Search frames, moods, aesthetics..."
+              : "Search"
         }
         aria-label="Search pins"
-        className="h-full min-w-0 flex-1 bg-transparent px-2 text-sm font-medium text-foreground outline-none placeholder:text-subtle-foreground focus-visible:outline-none sm:px-3"
+        className="h-full min-w-0 flex-1 bg-transparent px-2 text-base font-medium text-foreground outline-none placeholder:text-subtle-foreground focus-visible:outline-none md:px-3 md:text-sm"
       />
 
       <input
@@ -229,7 +252,7 @@ const HeaderSearchForm = () => {
           title="Voice search"
           className={
             listening
-              ? "relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-control)] border border-foreground bg-foreground text-background transition-colors duration-150 sm:h-9 sm:w-9"
+              ? "relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-control)] border border-foreground bg-foreground text-background transition-colors duration-150 md:h-9 md:w-9"
               : iconButtonBase
           }
         >

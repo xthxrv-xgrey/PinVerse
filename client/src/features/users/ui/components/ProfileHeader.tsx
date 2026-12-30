@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import {
   CircleUserRound,
   Pencil,
+  Settings,
   Share2,
   UserCheck,
   UserPlus,
@@ -112,20 +113,30 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
         <button
           type="button"
           onClick={() => setShareOpen(true)}
-          className="inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
+          className="inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background md:h-10"
         >
           <Share2 size={14} strokeWidth={2} aria-hidden="true" />
           Share
         </button>
 
         {isOwnProfile ? (
-          <Link
-            to="/settings"
-            className="inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
-          >
-            <Pencil size={14} strokeWidth={2} aria-hidden="true" />
-            Edit profile
-          </Link>
+          <>
+            <Link
+              to="/settings"
+              className="inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background md:h-10"
+            >
+              <Pencil size={14} strokeWidth={2} aria-hidden="true" />
+              Edit profile
+            </Link>
+            <Link
+              to="/settings"
+              aria-label="Settings"
+              className="inline-flex h-11 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-border bg-background px-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:border-foreground hover:bg-surface md:hidden"
+            >
+              <Settings size={15} strokeWidth={1.9} aria-hidden="true" />
+              Settings
+            </Link>
+          </>
         ) : (
           <button
             type="button"
