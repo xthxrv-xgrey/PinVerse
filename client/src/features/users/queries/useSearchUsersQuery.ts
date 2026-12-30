@@ -10,19 +10,17 @@ export const useSearchUsersQuery = (rawQuery: string) => {
   const [debouncedQuery, setDebouncedQuery] = useState(trimmed);
 
   useEffect(() => {
-    if (!trimmed) {
-      setDebouncedQuery("");
-      return;
-    }
     const timer = window.setTimeout(() => {
       setDebouncedQuery(trimmed);
     }, DEBOUNCE_MS);
     return () => window.clearTimeout(timer);
   }, [trimmed]);
 
+  const activeQuery = trimmed ? debouncedQuery : "";
+
   return useQuery({
-    queryKey: userKeys.search(debouncedQuery),
-    queryFn: ({ signal }) => usersApi.search(debouncedQuery, signal),
-    enabled: debouncedQuery.length >= 1,
+    queryKey: userKeys.search(activeQuery),
+    queryFn: ({ signal }) => usersApi.search(activeQuery, signal),
+    enabled: activeQuery.length >= 1,
   });
 };

@@ -53,50 +53,6 @@ export const useUpdateProfileMutation = () => {
   });
 };
 
-export const useToggleFollowMutation = (username: string) => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (nextFollow: boolean) =>
-      nextFollow ? usersApi.follow(username) : usersApi.unfollow(username),
-    onMutate: async (nextFollow) => {
-      const key = userKeys.profile(username);
-      await queryClient.cancelQueries({ queryKey: key });
-      const previous = queryClient.getQueryData<PublicUser>(key);
-
-      if (previous) {
-        const currentCount = previous.followerCount ?? 0;
-        const delta =
-          nextFollow === Boolean(previous.followedByMe) ? 0 : nextFollow ? 1 : -1;
-        queryClient.setQueryData<PublicUser>(key, {
-          ...previous,
-          followedByMe: nextFollow,
-          followerCount: Math.max(0, currentCount + delta),
-        });
-      }
-
-      return { previous };
-    },
-    onError: (_err, _nextFollow, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(userKeys.profile(username), context.previous);
-      }
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData<PublicUser>(userKeys.profile(username), (old) =>
-        old
-          ? {
-              ...old,
-              followerCount: data.followerCount,
-              followingCount: data.followingCount,
-              followedByMe: data.followedByMe,
-            }
-          : old,
-      );
-    },
-  });
-};
-
 export const useUpdateAvatarMutation = () => {
   const dispatch = useDispatch<AppDispatch>();
   const currentUser = useSelector((state: RootState) => state.auth.user);
