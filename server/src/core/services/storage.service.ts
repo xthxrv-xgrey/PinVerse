@@ -7,6 +7,7 @@ export const uploadImage = (buffer: Buffer, folder = 'pinverse/pins') =>
         {
           folder,
           allowed_formats: ['jpg', 'png', 'webp'],
+          // rotate using the photo's EXIF, then remove all metadata (including GPS)
           transformation: [{ angle: 'exif', flags: 'force_strip' }],
         },
         (error, result) => {
