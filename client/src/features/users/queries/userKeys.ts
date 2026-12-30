@@ -7,4 +7,6 @@ export const userKeys = {
     [...userKeys.all, "pins", username.toLowerCase()] as const,
   boards: (username: string) =>
     [...userKeys.all, "boards", username.toLowerCase()] as const,
+  searches: () => [...userKeys.all, "search"] as const,
+  search: (q: string) => [...userKeys.searches(), q.toLowerCase()] as const,
 };

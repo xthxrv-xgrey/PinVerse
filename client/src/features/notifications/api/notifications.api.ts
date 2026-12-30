@@ -17,8 +17,8 @@ export interface AppNotification {
   _id: string;
   recipientId: string;
   actorId: string;
-  pinId: string;
-  type: "like" | "comment";
+  pinId: string | null;
+  type: "like" | "comment" | "follow";
   commentId: string | null;
   readAt: string | null;
   createdAt: string;

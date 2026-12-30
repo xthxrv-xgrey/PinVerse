@@ -1,6 +1,10 @@
-import { Link } from "react-router";
-import { CircleUserRound, Pencil } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { toast } from "sonner";
+import { CircleUserRound, Pencil, UserCheck, UserPlus } from "lucide-react";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { getApiErrorMessage } from "@/libs/apiError";
 import type { PublicUser } from "@/features/users/api/users.api";
+import { useToggleFollowMutation } from "@/features/users/queries/useUserMutations";
 
 interface ProfileHeaderProps {
   profile: PublicUser;
@@ -8,6 +12,34 @@ interface ProfileHeaderProps {
 }
 
 const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const toggleFollow = useToggleFollowMutation(profile.username);
+
+  const followerCount = profile.followerCount ?? 0;
+  const followingCount = profile.followingCount ?? 0;
+  const followedByMe = Boolean(profile.followedByMe);
+
+  const handleFollowClick = async () => {
+    if (!isAuthenticated) {
+      toast.info("Please sign in to follow users.", {
+        action: {
+          label: "Sign in",
+          onClick: () => navigate("/login"),
+        },
+      });
+      return;
+    }
+
+    try {
+      await toggleFollow.mutateAsync(!followedByMe);
+    } catch (err) {
+      toast.error(
+        getApiErrorMessage(err, "Couldn't update follow status. Try again."),
+      );
+    }
+  };
+
   return (
     <header className="flex flex-col gap-6 border-b border-border pb-8 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -33,6 +65,20 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
           <p className="mt-1 text-sm font-medium text-muted-foreground">
             @{profile.username}
           </p>
+          <div className="mt-2.5 flex items-center gap-4 text-xs text-muted-foreground">
+            <span>
+              <strong className="font-semibold tabular-nums text-foreground">
+                {followerCount}
+              </strong>{" "}
+              {followerCount === 1 ? "follower" : "followers"}
+            </span>
+            <span>
+              <strong className="font-semibold tabular-nums text-foreground">
+                {followingCount}
+              </strong>{" "}
+              following
+            </span>
+          </div>
           {profile.bio && (
             <p className="mt-3 max-w-xl whitespace-pre-line text-sm leading-6 text-foreground/85">
               {profile.bio}
@@ -41,7 +87,7 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
         </div>
       </div>
 
-      {isOwnProfile && (
+      {isOwnProfile ? (
         <Link
           to="/settings"
           className="inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
@@ -49,6 +95,29 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
           <Pencil size={14} strokeWidth={2} aria-hidden="true" />
           Edit profile
         </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void handleFollowClick()}
+          aria-pressed={followedByMe}
+          className={
+            followedByMe
+              ? "inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
+              : "inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-4 text-xs font-semibold uppercase tracking-[0.12em] text-background transition-colors hover:bg-accent-hover"
+          }
+        >
+          {followedByMe ? (
+            <>
+              <UserCheck size={14} strokeWidth={2} aria-hidden="true" />
+              Following
+            </>
+          ) : (
+            <>
+              <UserPlus size={14} strokeWidth={2} aria-hidden="true" />
+              Follow
+            </>
+          )}
+        </button>
       )}
     </header>
   );

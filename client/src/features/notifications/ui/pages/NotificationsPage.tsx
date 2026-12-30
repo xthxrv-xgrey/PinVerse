@@ -94,15 +94,22 @@ const NotificationsPage = () => {
           {notifications.map((item) => {
             const isUnread = !item.readAt;
             const actorName = item.actor?.name ?? "Someone";
-            const actionText =
-              item.type === "like"
+            const isFollow = item.type === "follow";
+            const actionText = isFollow
+              ? "started following you"
+              : item.type === "like"
                 ? "liked your pin"
                 : "commented on your pin";
+            const targetHref = isFollow
+              ? item.actor?.username
+                ? `/u/${item.actor.username}`
+                : "/notifications"
+              : `/pin/${item.pinId}`;
 
             return (
               <li key={item._id}>
                 <Link
-                  to={`/pin/${item.pinId}`}
+                  to={targetHref}
                   onClick={() => {
                     if (isUnread) {
                       markReadMutation.mutate(item._id);

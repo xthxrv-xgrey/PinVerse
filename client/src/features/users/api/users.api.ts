@@ -8,6 +8,21 @@ export interface PublicUser {
   username: string;
   avatar: string;
   bio: string;
+  followerCount?: number;
+  followingCount?: number;
+  followedByMe?: boolean;
+}
+
+export interface FollowResult {
+  followerCount: number;
+  followingCount: number;
+  followedByMe: boolean;
+}
+
+export interface UserSearchResult {
+  name: string;
+  username: string;
+  avatar: string;
 }
 
 export interface UpdateProfilePayload {
@@ -62,5 +77,25 @@ export const usersApi = {
     form.append("image", file);
     const res = await api.patch(`${BASE}/me/avatar`, form, { timeout: 30_000 });
     return res.data.data.avatar;
+  },
+
+  follow: async (username: string): Promise<FollowResult> => {
+    const res = await api.put(`${BASE}/${encodeURIComponent(username)}/follow`);
+    return res.data.data;
+  },
+
+  unfollow: async (username: string): Promise<FollowResult> => {
+    const res = await api.delete(
+      `${BASE}/${encodeURIComponent(username)}/follow`,
+    );
+    return res.data.data;
+  },
+
+  search: async (
+    q: string,
+    signal?: AbortSignal,
+  ): Promise<UserSearchResult[]> => {
+    const res = await api.get(`${BASE}/search`, { params: { q }, signal });
+    return res.data.data.users;
   },
 };
