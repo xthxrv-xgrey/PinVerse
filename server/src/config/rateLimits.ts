@@ -19,11 +19,12 @@ export const RATE_LIMITS = {
   deleteBoard: { windowMs: 10 * 60 * 1000, limit: 20, prefix: 'rl:delete-board:' },
   savePinInBoard: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:board-save-pin:' },
   deletePinInBoard: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:board-delete-pin:' },
+  likePin: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:like-pin:' },
 
   // Public & authenticated reads
   feed: { windowMs: 60 * 1000, limit: 600, prefix: 'rl:feed:' },
   searchPins: { windowMs: 60 * 1000, limit: 150, prefix: 'rl:search-pins:' },
-  getPin: { windowMs: 60 * 1000, limit: 600, prefix: 'rl:get-pin:' },
+  getPin: { windowMs: 60 * 1000, userLimit: 120, guestLimit: 600, prefix: 'rl:get-pin:' },
   similarPins: { windowMs: 60 * 1000, limit: 300, prefix: 'rl:similar-pins:' },
   userProfile: { windowMs: 60 * 1000, limit: 600, prefix: 'rl:user-profile:' },
   userPins: { windowMs: 60 * 1000, limit: 600, prefix: 'rl:user-pins:' },

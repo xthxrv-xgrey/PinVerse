@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import asyncHandler from '#core/utils/asyncHandler.js';
 import { authMiddleware } from '#core/middlewares/auth.middleware.js';
+import { optionalAuth } from '#core/middlewares/optional-auth.middleware.js';
 import { uploadSingleImage } from '#core/middlewares/upload.middleware.js';
 import {
   feedLimiter,
@@ -11,6 +12,7 @@ import {
   similarPinsLimiter,
   createPinLimiter,
   deletePinLimiter,
+  likePinLimiter,
 } from '#core/middlewares/rateLimit.middleware.js';
 import {
   createPin,
@@ -21,6 +23,8 @@ import {
   similarPins,
   searchPinsByImage,
   generatePinTitle,
+  likePin,
+  unlikePin,
 } from './controllers/index.controller.js';
 
 const router = Router();
@@ -49,10 +53,12 @@ router.post(
 
 // Pin operations
 router.get('/:id/similar', similarPinsLimiter, asyncHandler(similarPins));
-router.get('/:id', getPinLimiter, asyncHandler(getPin));
+router.get('/:id', optionalAuth, getPinLimiter, asyncHandler(getPin));
 
 // Protected operations
 router.post('/', authMiddleware, createPinLimiter, uploadSingleImage, asyncHandler(createPin));
 router.delete('/:id', authMiddleware, deletePinLimiter, asyncHandler(deletePin));
+router.put('/:id/like', authMiddleware, likePinLimiter, asyncHandler(likePin));
+router.delete('/:id/like', authMiddleware, likePinLimiter, asyncHandler(unlikePin));
 
 export default router;

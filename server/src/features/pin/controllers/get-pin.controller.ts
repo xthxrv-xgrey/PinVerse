@@ -11,7 +11,7 @@ export const getPin = async (req: Request, res: Response) => {
   sendResponse(
     res,
     200,
-    { pin: await pinService.getById(params.data.id) },
+    { pin: await pinService.getById(params.data.id, req.user?._id.toString()) },
     'Pin fetched successfully'
   );
 };

@@ -114,10 +114,11 @@ export const feedLimiter = createLimiter(RATE_LIMITS.feed, ipKey);
 export const searchPinsLimiter = createLimiter(RATE_LIMITS.searchPins, ipKey);
 export const imageSearchLimiter = createLimiter(RATE_LIMITS.imageSearch, userOrIpKey);
 export const generateTitleLimiter = createLimiter(RATE_LIMITS.generateTitle, userOrIpKey);
-export const getPinLimiter = createLimiter(RATE_LIMITS.getPin, ipKey);
+export const getPinLimiter = createOptionalAuthLimiter(RATE_LIMITS.getPin);
 export const similarPinsLimiter = createLimiter(RATE_LIMITS.similarPins, ipKey);
 export const createPinLimiter = createLimiter(RATE_LIMITS.createPin, userOrIpKey);
 export const deletePinLimiter = createLimiter(RATE_LIMITS.deletePin, userOrIpKey);
+export const likePinLimiter = createLimiter(RATE_LIMITS.likePin, userOrIpKey);
 
 // Board limiters
 export const createBoardLimiter = createLimiter(RATE_LIMITS.createBoard, userOrIpKey);

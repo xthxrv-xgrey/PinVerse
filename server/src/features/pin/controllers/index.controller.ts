@@ -15,3 +15,5 @@ export { similarPins } from './similar-pins.controller.js';
 // Mutations
 export { createPin } from './create-pin.controller.js';
 export { deletePin } from './delete-pin.controller.js';
+export { likePin } from './like-pin.controller.js';
+export { unlikePin } from './unlike-pin.controller.js';

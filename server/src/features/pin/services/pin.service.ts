@@ -4,6 +4,7 @@ import { uploadImage, deleteImage } from '#core/services/storage.service.js';
 import { assertImageAllowed } from '#core/services/moderation.service.js';
 import { embedPin, embedQuery, embedSearchImage } from '#core/services/embedding.service.js';
 import { pinDao } from '../dao/pin.dao.js';
+import { likeDao } from '../dao/like.dao.js';
 import { generateImageTitle } from '#core/services/title.service.js';
 
 const PAGE_SIZE = 20;
@@ -39,10 +40,31 @@ export const pinService = {
     return safePin;
   },
 
-  async getById(id: string) {
+  async getById(id: string, viewerId?: string) {
     const pin = await pinDao.findById(id);
     if (!pin) throw new ApiError(404, 'Pin not found');
-    return pin;
+
+    const [likeCount, likedByMe] = await Promise.all([
+      likeDao.countByPin(id),
+      viewerId ? likeDao.exists(viewerId, id) : Promise.resolve(false),
+    ]);
+
+    return { ...pin, likeCount, likedByMe };
+  },
+
+  async like(id: string, userId: string) {
+    const exists = await pinDao.exists(id);
+    if (!exists) throw new ApiError(404, 'Pin not found');
+
+    await likeDao.add(userId, id);
+    const likeCount = await likeDao.countByPin(id);
+    return { likeCount, likedByMe: true };
+  },
+
+  async unlike(id: string, userId: string) {
+    await likeDao.remove(userId, id);
+    const likeCount = await likeDao.countByPin(id);
+    return { likeCount, likedByMe: false };
   },
 
   async feed(cursor?: string) {

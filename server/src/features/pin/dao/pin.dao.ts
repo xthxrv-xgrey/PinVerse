@@ -3,6 +3,7 @@ import { PinModel } from '../models/pin.model.js';
 import { BoardModel } from '#features/board/models/board.model.js';
 import { BoardPinModel } from '#features/board/models/board-pin.model.js';
 import { UserModel } from '#features/user/models/user.model.js';
+import { LikeModel } from '../models/like.model.js';
 
 type NewPin = {
   userId: string;
@@ -37,6 +38,8 @@ const findByVector = (queryVector: number[], limit = SEARCH_LIMIT) =>
 
 export const pinDao = {
   create: (data: NewPin) => PinModel.create(data),
+
+  exists: async (id: string) => Boolean(await PinModel.exists({ _id: id })),
 
   findById: async (id: string) => {
     const pin = await PinModel.findById(id).lean();
@@ -162,6 +165,8 @@ export const pinDao = {
 
         await BoardPinModel.deleteMany({ pinId: id }, { session });
       }
+
+      await LikeModel.deleteMany({ pinId: id }, { session });
 
       return pin;
     }),
