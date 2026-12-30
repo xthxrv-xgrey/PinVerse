@@ -7,6 +7,14 @@ import asyncHandler from '#core/utils/asyncHandler.js';
 import { authMiddleware } from '#core/middlewares/auth.middleware.js';
 import { checkOrigin } from '#core/middlewares/checkOrigin.js';
 import { googleProfileMiddleware } from '#core/middlewares/google-profile.middleware.js';
+import {
+  authGoogleLimiter,
+  authGoogleCallbackLimiter,
+  authRefreshLimiter,
+  authLogoutLimiter,
+  authLogoutAllLimiter,
+  authMeLimiter,
+} from '#core/middlewares/rateLimit.middleware.js';
 import passport from '#features/auth/config/passport.config.js';
 import { oauthCallbackQuerySchema } from './schemas/auth.schema.js';
 
@@ -58,7 +66,7 @@ const verifyOAuthState: RequestHandler = (req, res, next) => {
  * @desc Initiates Google OAuth
  * @access Public
  */
-router.get('/google', startGoogleAuth);
+router.get('/google', authGoogleLimiter, startGoogleAuth);
 
 /**
  * @method GET
@@ -68,6 +76,7 @@ router.get('/google', startGoogleAuth);
  */
 router.get(
   '/google/callback',
+  authGoogleCallbackLimiter,
   verifyOAuthState,
   passport.authenticate('google', {
     session: false,
@@ -83,7 +92,7 @@ router.get(
  * @desc Refreshes the access token
  * @access Public
  */
-router.post('/refresh', checkOrigin, asyncHandler(refreshController));
+router.post('/refresh', checkOrigin, authRefreshLimiter, asyncHandler(refreshController));
 
 /**
  * @method POST
@@ -91,7 +100,7 @@ router.post('/refresh', checkOrigin, asyncHandler(refreshController));
  * @desc Log out the user from current device
  * @access Private
  */
-router.post('/logout', checkOrigin, authMiddleware, asyncHandler(logoutController));
+router.post('/logout', checkOrigin, authMiddleware, authLogoutLimiter, asyncHandler(logoutController));
 
 /**
  * @route   POST /api/v1/auth/logout-all
@@ -101,7 +110,13 @@ router.post('/logout', checkOrigin, authMiddleware, asyncHandler(logoutControlle
  * Flow:
  * Authenticate user → delete all sessions → clear refresh token
  */
-router.post('/logout-all', checkOrigin, authMiddleware, asyncHandler(logoutAllController));
+router.post(
+  '/logout-all',
+  checkOrigin,
+  authMiddleware,
+  authLogoutAllLimiter,
+  asyncHandler(logoutAllController)
+);
 
 /**
  * @method GET
@@ -109,6 +124,6 @@ router.post('/logout-all', checkOrigin, authMiddleware, asyncHandler(logoutAllCo
  * @desc Get the currently authenticated user's profile
  * @access Private
  */
-router.get('/me', authMiddleware, meController);
+router.get('/me', authMiddleware, authMeLimiter, meController);
 
 export default router;

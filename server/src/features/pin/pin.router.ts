@@ -3,9 +3,14 @@ import asyncHandler from '#core/utils/asyncHandler.js';
 import { authMiddleware } from '#core/middlewares/auth.middleware.js';
 import { uploadSingleImage } from '#core/middlewares/upload.middleware.js';
 import {
+  feedLimiter,
   searchPinsLimiter,
   imageSearchLimiter,
   generateTitleLimiter,
+  getPinLimiter,
+  similarPinsLimiter,
+  createPinLimiter,
+  deletePinLimiter,
 } from '#core/middlewares/rateLimit.middleware.js';
 import {
   createPin,
@@ -21,7 +26,7 @@ import {
 const router = Router();
 
 // Feed
-router.get('/', asyncHandler(getFeed));
+router.get('/', feedLimiter, asyncHandler(getFeed));
 
 // Search
 router.get('/search', searchPinsLimiter, asyncHandler(searchPins));
@@ -43,11 +48,11 @@ router.post(
 );
 
 // Pin operations
-router.get('/:id/similar', asyncHandler(similarPins));
-router.get('/:id', asyncHandler(getPin));
+router.get('/:id/similar', similarPinsLimiter, asyncHandler(similarPins));
+router.get('/:id', getPinLimiter, asyncHandler(getPin));
 
 // Protected operations
-router.post('/', authMiddleware, uploadSingleImage, asyncHandler(createPin));
-router.delete('/:id', authMiddleware, asyncHandler(deletePin));
+router.post('/', authMiddleware, createPinLimiter, uploadSingleImage, asyncHandler(createPin));
+router.delete('/:id', authMiddleware, deletePinLimiter, asyncHandler(deletePin));
 
 export default router;
