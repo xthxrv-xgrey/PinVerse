@@ -1,5 +1,6 @@
 import { describe, it, mock, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import ApiError from '#core/errors/ApiError.js';
 import { ai } from '#config/gemini.js';
 import { NotificationModel } from '#features/notification/models/notification.model.js';
 import { notificationDao } from '#features/notification/dao/notification.dao.js';
@@ -132,5 +133,27 @@ describe('notifications', () => {
     assert.equal(markMock.mock.calls[0]?.arguments[0], OWNER_ID);
     assert.deepEqual(unread, { count: 3 });
     assert.deepEqual(marked, { count: 0 });
+  });
+
+  it('marks a single notification read idempotently and returns 404 for non-recipient', async () => {
+    const notifId = '507f1f77bcf86cd799439055';
+    const readAt = new Date('2026-12-31T00:00:00Z');
+    const markOneMock = mock.method(
+      notificationDao,
+      'markReadById',
+      async (id: string, recipientId: string) =>
+        id === notifId && recipientId === OWNER_ID ? { _id: notifId, readAt } : null
+    );
+
+    const first = await notificationService.markRead(notifId, OWNER_ID);
+    const second = await notificationService.markRead(notifId, OWNER_ID);
+    assert.deepEqual(first, { _id: notifId, readAt });
+    assert.deepEqual(second, { _id: notifId, readAt });
+    assert.equal(markOneMock.mock.callCount(), 2);
+
+    await assert.rejects(
+      () => notificationService.markRead(notifId, ACTOR_ID),
+      (err: unknown) => err instanceof ApiError && err.statusCode === 404
+    );
   });
 });

@@ -53,4 +53,11 @@ export const notificationsApi = {
   markAllRead: async (): Promise<void> => {
     await api.post(`${BASE}/read-all`);
   },
+
+  markRead: async (
+    id: string,
+  ): Promise<{ _id: string; readAt: string }> => {
+    const res = await api.post(`${BASE}/${id}/read`);
+    return res.data.data.notification;
+  },
 };

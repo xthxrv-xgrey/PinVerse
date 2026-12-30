@@ -116,4 +116,22 @@ export const notificationDao = {
     );
     return result.modifiedCount;
   },
+
+  markReadById: async (id: string, recipientId: string) => {
+    const existing = await NotificationModel.findOne({ _id: id, recipientId })
+      .select('_id readAt')
+      .lean();
+    if (!existing) return null;
+
+    if (!existing.readAt) {
+      const readAt = new Date();
+      await NotificationModel.updateOne(
+        { _id: id, recipientId, readAt: null },
+        { $set: { readAt } }
+      );
+      return { _id: existing._id, readAt };
+    }
+
+    return { _id: existing._id, readAt: existing.readAt };
+  },
 };

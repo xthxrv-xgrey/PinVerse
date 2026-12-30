@@ -188,6 +188,7 @@ sequenceDiagram
 | `GET /api/v1/notifications` | Private | 60 / 1m (user) | Paginated notifications for current user |
 | `GET /api/v1/notifications/unread-count` | Private | 60 / 1m (user) | Unread notification count |
 | `POST /api/v1/notifications/read-all` | Private | 30 / 1m (user) | Mark all notifications as read |
+| `POST /api/v1/notifications/:id/read` | Private | 60 / 1m (user) | Mark a single notification as read (recipient only, idempotent) |
 
 ## 6. Decisions
 

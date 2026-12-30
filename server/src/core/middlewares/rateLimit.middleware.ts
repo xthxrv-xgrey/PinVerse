@@ -144,3 +144,7 @@ export const markNotificationsReadLimiter = createLimiter(
   RATE_LIMITS.markNotificationsRead,
   userOrIpKey
 );
+export const markNotificationReadLimiter = createLimiter(
+  RATE_LIMITS.markNotificationRead,
+  userOrIpKey
+);

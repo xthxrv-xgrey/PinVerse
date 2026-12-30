@@ -5,11 +5,13 @@ import {
   listNotificationsLimiter,
   unreadNotificationsLimiter,
   markNotificationsReadLimiter,
+  markNotificationReadLimiter,
 } from '#core/middlewares/rateLimit.middleware.js';
 import {
   listNotifications,
   getUnreadCount,
   markAllNotificationsRead,
+  markNotificationRead,
 } from './controllers/index.controller.js';
 
 // mounted at /api/v1/notifications
@@ -27,6 +29,12 @@ router.post(
   authMiddleware,
   markNotificationsReadLimiter,
   asyncHandler(markAllNotificationsRead)
+);
+router.post(
+  '/:id/read',
+  authMiddleware,
+  markNotificationReadLimiter,
+  asyncHandler(markNotificationRead)
 );
 
 export default router;

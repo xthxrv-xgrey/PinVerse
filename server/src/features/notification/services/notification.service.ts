@@ -1,3 +1,4 @@
+import ApiError from '#core/errors/ApiError.js';
 import logger from '#config/logger.js';
 import { notificationDao } from '../dao/notification.dao.js';
 
@@ -54,5 +55,11 @@ export const notificationService = {
   async markAllRead(recipientId: string) {
     await notificationDao.markAllRead(recipientId);
     return { count: 0 };
+  },
+
+  async markRead(id: string, recipientId: string) {
+    const notification = await notificationDao.markReadById(id, recipientId);
+    if (!notification) throw new ApiError(404, 'Notification not found');
+    return notification;
   },
 };

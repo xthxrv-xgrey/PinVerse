@@ -39,4 +39,5 @@ export const RATE_LIMITS = {
   listNotifications: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:list-notifications:' },
   unreadNotifications: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:unread-notifications:' },
   markNotificationsRead: { windowMs: 60 * 1000, limit: 30, prefix: 'rl:read-notifications:' },
+  markNotificationRead: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:read-notification:' },
 } as const;

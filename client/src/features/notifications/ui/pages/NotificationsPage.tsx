@@ -4,12 +4,14 @@ import { Bell, CheckCheck, CircleUserRound } from "lucide-react";
 import { getApiErrorMessage } from "@/libs/apiError";
 import {
   useMarkAllNotificationsReadMutation,
+  useMarkNotificationReadMutation,
   useNotificationsQuery,
 } from "../../queries/useNotifications";
 
 const NotificationsPage = () => {
   const notificationsQuery = useNotificationsQuery();
   const markAllReadMutation = useMarkAllNotificationsReadMutation();
+  const markReadMutation = useMarkNotificationReadMutation();
 
   const notifications =
     notificationsQuery.data?.pages.flatMap((page) => page.notifications) ?? [];
@@ -101,6 +103,11 @@ const NotificationsPage = () => {
               <li key={item._id}>
                 <Link
                   to={`/pin/${item.pinId}`}
+                  onClick={() => {
+                    if (isUnread) {
+                      markReadMutation.mutate(item._id);
+                    }
+                  }}
                   className={`flex items-center gap-4 px-5 py-4 transition-colors duration-150 hover:bg-surface ${
                     isUnread ? "bg-surface/60" : "bg-background"
                   }`}
