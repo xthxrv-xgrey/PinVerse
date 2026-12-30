@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import jwt, { type SignOptions } from 'jsonwebtoken';
 import env from '#config/env.js';
 import type { StringValue } from 'ms';
@@ -73,6 +73,7 @@ export const generateRefreshToken = (userId: string, sessionId: string): string 
     userId,
     sessionId,
     type: 'refresh',
+    jti: randomUUID(),
   };
 
   const options: SignOptions = {

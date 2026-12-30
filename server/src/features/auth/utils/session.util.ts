@@ -6,7 +6,7 @@ import {
   hashRefreshToken,
   verifyRefreshToken,
 } from './token.utils.js';
-import { SESSION_TTL_DAYS } from '#constants/auth.js';
+import { REFRESH_GRACE_MS, SESSION_TTL_DAYS } from '#constants/auth.js';
 
 const newExpiry = () => new Date(Date.now() + SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
 
@@ -38,19 +38,33 @@ export const createSession = async (input: CreateSessionInput) => {
 export const refreshSession = async (oldToken: string) => {
   // assumed to throw if invalid, and to return these two fields
   const { userId, sessionId } = verifyRefreshToken(oldToken);
+  const oldHash = hashRefreshToken(oldToken);
   const tokens = issueTokens(userId, sessionId);
+  const graceUntil = new Date(Date.now() + REFRESH_GRACE_MS);
 
   const session = await sessionDao.rotate(
     sessionId,
-    hashRefreshToken(oldToken),
+    oldHash,
     hashRefreshToken(tokens.refreshToken),
-    newExpiry()
+    newExpiry(),
+    graceUntil
   );
 
-  if (!session) {
-    await sessionDao.deleteById(sessionId); // expired or reused token
-    return null;
+  if (session) {
+    return { session, ...tokens };
   }
 
-  return { session, ...tokens };
+  // Allow concurrent requests (e.g., two tabs) within the grace window without
+  // deleting the session or overwriting the newest refresh token.
+  const graceSession = await sessionDao.findWithinGrace(sessionId, oldHash);
+  if (graceSession) {
+    return {
+      session: graceSession,
+      accessToken: tokens.accessToken,
+      refreshToken: null as string | null,
+    };
+  }
+
+  await sessionDao.deleteById(sessionId); // expired or reused token outside grace window
+  return null;
 };

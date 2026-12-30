@@ -8,4 +8,5 @@ export interface RefreshTokenPayload {
   userId: string;
   sessionId: string;
   type: 'refresh';
+  jti?: string;
 }

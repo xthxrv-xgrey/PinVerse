@@ -14,6 +14,16 @@ const sessionSchema = new Schema(
       default: null,
     },
 
+    previousRefreshTokenHash: {
+      type: String,
+      default: null,
+    },
+
+    previousTokenExpiresAt: {
+      type: Date,
+      default: null,
+    },
+
     userAgent: {
       type: String,
       default: '',

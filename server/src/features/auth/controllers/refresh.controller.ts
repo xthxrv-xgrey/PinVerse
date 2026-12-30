@@ -17,7 +17,9 @@ export const refreshController = async (req: Request, res: Response): Promise<vo
     refreshToken: oldRefreshToken,
   });
 
-  res.cookie('refreshToken', refreshToken, refreshTokenCookie);
+  if (refreshToken) {
+    res.cookie('refreshToken', refreshToken, refreshTokenCookie);
+  }
 
   sendResponse(res, 200, { accessToken }, 'Tokens refreshed successfully');
 };
