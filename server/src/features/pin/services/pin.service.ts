@@ -71,6 +71,11 @@ export const pinService = {
   async remove(id: string, userId: string) {
     const pin = await pinDao.deleteOwned(id, userId);
     if (!pin) throw new ApiError(404, 'Pin not found');
-    await deleteImage(pin.publicId);
+
+    try {
+      await deleteImage(pin.publicId);
+    } catch (error) {
+      logger.error({ err: error, pinId: id, publicId: pin.publicId }, 'Failed to delete pin image');
+    }
   },
 };
