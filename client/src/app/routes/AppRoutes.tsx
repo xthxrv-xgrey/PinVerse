@@ -19,6 +19,7 @@ import PinDetails from "@/features/pins/ui/pages/PinDetails";
 import ProfilePage from "@/features/users/ui/pages/ProfilePage";
 import BoardPage from "@/features/boards/ui/pages/BoardPage";
 import PrivacyPage from "@/shared/pages/PrivacyPage";
+import NotificationsPage from "@/features/notifications/ui/pages/NotificationsPage";
 
 const router = createBrowserRouter([
   {
@@ -59,6 +60,10 @@ const router = createBrowserRouter([
           {
             path: "settings",
             element: <Settings />,
+          },
+          {
+            path: "notifications",
+            element: <NotificationsPage />,
           },
         ],
       },
