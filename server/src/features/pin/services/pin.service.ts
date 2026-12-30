@@ -32,7 +32,9 @@ export const pinService = {
       throw error;
     }
     void indexPin(String(pin._id), image.publicId, title);
-    return pin;
+    const safePin = typeof pin.toObject === 'function' ? pin.toObject() : { ...pin };
+    delete (safePin as { publicId?: string }).publicId;
+    return safePin;
   },
 
   async getById(id: string) {

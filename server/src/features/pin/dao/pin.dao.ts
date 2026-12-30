@@ -30,6 +30,7 @@ const findByVector = (queryVector: number[], limit = SEARCH_LIMIT) =>
     {
       $project: {
         embedding: 0,
+        publicId: 0,
       },
     },
   ]);
@@ -86,6 +87,7 @@ export const pinDao = {
       {
         $project: {
           embedding: 0,
+          publicId: 0,
         },
       },
     ]),
@@ -115,7 +117,9 @@ export const pinDao = {
 
   deleteOwned: (id: string, userId: string) =>
     mongoose.connection.transaction(async (session) => {
-      const pin = await PinModel.findOneAndDelete({ _id: id, userId }, { session });
+      const pin = await PinModel.findOneAndDelete({ _id: id, userId }, { session }).select(
+        '+publicId'
+      );
 
       if (!pin) return null;
 
