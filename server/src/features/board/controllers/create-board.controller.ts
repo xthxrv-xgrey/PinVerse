@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import type { Request, Response } from 'express';
 import ApiError from '#core/errors/ApiError.js';
+import { assertTextAllowed } from '#core/services/moderation.service.js';
 import { sendResponse } from '#utils/response/sendResponse.util.js';
 import { boardDao } from '../dao/board.dao.js';
 import { createBoardSchema } from '../schemas/board.schema.js';
@@ -11,6 +12,11 @@ export const createBoard = async (req: Request, res: Response) => {
   if (!result.success) {
     throw new ApiError(400, result.error.issues[0]?.message ?? 'Invalid input');
   }
+
+  await assertTextAllowed({
+    name: result.data.name,
+    description: result.data.description,
+  });
 
   try {
     const board = await boardDao.create({

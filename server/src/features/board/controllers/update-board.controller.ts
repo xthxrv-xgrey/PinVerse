@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import type { Request, Response } from 'express';
 import ApiError from '#core/errors/ApiError.js';
+import { assertTextAllowed } from '#core/services/moderation.service.js';
 import { sendResponse } from '#utils/response/sendResponse.util.js';
 import { boardDao } from '../dao/board.dao.js';
 import { objectIdSchema, updateBoardSchema } from '../schemas/board.schema.js';
@@ -14,8 +15,22 @@ export const updateBoard = async (req: Request, res: Response) => {
     throw new ApiError(400, body.error.issues[0]?.message ?? 'Invalid input');
   }
 
+  const userId = req.user!._id.toString();
+  const existing = await boardDao.findOwnedById(boardId.data, userId);
+  if (!existing) throw new ApiError(404, 'Board not found');
+
+  const changedFields: Record<string, string> = {};
+  if (body.data.name !== undefined && body.data.name !== existing.name) {
+    changedFields.name = body.data.name;
+  }
+  if (body.data.description !== undefined && body.data.description !== existing.description) {
+    changedFields.description = body.data.description;
+  }
+
+  await assertTextAllowed(changedFields);
+
   try {
-    const board = await boardDao.update(boardId.data, req.user!._id.toString(), body.data);
+    const board = await boardDao.update(boardId.data, userId, body.data);
     if (!board) throw new ApiError(404, 'Board not found');
 
     sendResponse(res, 200, { board }, 'Board updated successfully');

@@ -10,6 +10,9 @@ type RemoveStatus = 'removed' | 'not-saved' | 'board-not-found';
 export const boardDao = {
   create: (data: CreateBoardInput & { userId: string }) => BoardModel.create(data),
 
+  findOwnedById: (boardId: string, userId: string) =>
+    BoardModel.findOne({ _id: boardId, userId }).lean(),
+
   update: (boardId: string, userId: string, data: UpdateBoardInput) =>
     BoardModel.findOneAndUpdate(
       { _id: boardId, userId },
