@@ -105,7 +105,8 @@ export const authMeLimiter = createLimiter(RATE_LIMITS.authMe, userOrIpKey);
 // User limiters
 export const updateProfileLimiter = createLimiter(RATE_LIMITS.updateProfile, userOrIpKey);
 export const updateAvatarLimiter = createLimiter(RATE_LIMITS.updateAvatar, userOrIpKey);
-export const userProfileLimiter = createLimiter(RATE_LIMITS.userProfile, ipKey);
+export const userProfileLimiter = createOptionalAuthLimiter(RATE_LIMITS.userProfile);
+export const followUserLimiter = createLimiter(RATE_LIMITS.followUser, userOrIpKey);
 export const userPinsLimiter = createLimiter(RATE_LIMITS.userPins, ipKey);
 export const userBoardsLimiter = createLimiter(RATE_LIMITS.userBoards, ipKey);
 

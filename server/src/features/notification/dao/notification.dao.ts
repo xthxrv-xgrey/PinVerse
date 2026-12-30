@@ -59,6 +59,28 @@ export const notificationDao = {
     await NotificationModel.deleteMany({ commentId });
   },
 
+  upsertFollow: async (recipientId: string, actorId: string) => {
+    await NotificationModel.updateOne(
+      { actorId, recipientId, type: 'follow' },
+      {
+        $setOnInsert: {
+          recipientId,
+          actorId,
+          pinId: null,
+          type: 'follow',
+          commentId: null,
+          readAt: null,
+          createdAt: new Date(),
+        },
+      },
+      { upsert: true }
+    );
+  },
+
+  deleteFollow: async (recipientId: string, actorId: string) => {
+    await NotificationModel.deleteOne({ actorId, recipientId, type: 'follow' });
+  },
+
   findByRecipient: async (recipientId: string, limit: number, cursor?: string) => {
     const items = await NotificationModel.find({
       recipientId,
@@ -72,7 +94,9 @@ export const notificationDao = {
     const nextCursor = items.length > limit ? page.at(-1)!._id.toString() : null;
 
     const actorIds = [...new Set(page.map((item) => item.actorId.toString()))];
-    const pinIds = [...new Set(page.map((item) => item.pinId.toString()))];
+    const pinIds = [
+      ...new Set(page.map((item) => item.pinId?.toString()).filter((id): id is string => Boolean(id))),
+    ];
 
     const [actors, pins] = await Promise.all([
       actorIds.length > 0
@@ -100,7 +124,7 @@ export const notificationDao = {
     const notifications = page.map((item) => ({
       ...item,
       actor: actorMap.get(item.actorId.toString()) ?? null,
-      pin: pinMap.get(item.pinId.toString()) ?? null,
+      pin: item.pinId ? (pinMap.get(item.pinId.toString()) ?? null) : null,
     }));
 
     return { notifications, nextCursor };

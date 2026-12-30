@@ -43,6 +43,23 @@ export const notificationService = {
     }
   },
 
+  async notifyFollow(recipientId: string, actorId: string) {
+    if (recipientId === actorId) return;
+    try {
+      await notificationDao.upsertFollow(recipientId, actorId);
+    } catch (error) {
+      logger.error({ err: error, recipientId, actorId }, 'Failed to create follow notification');
+    }
+  },
+
+  async removeFollowNotification(recipientId: string, actorId: string) {
+    try {
+      await notificationDao.deleteFollow(recipientId, actorId);
+    } catch (error) {
+      logger.error({ err: error, recipientId, actorId }, 'Failed to remove follow notification');
+    }
+  },
+
   list(recipientId: string, cursor?: string) {
     return notificationDao.findByRecipient(recipientId, PAGE_SIZE, cursor);
   },
