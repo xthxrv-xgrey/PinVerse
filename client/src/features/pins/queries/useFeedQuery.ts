@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import { pinsApi, type FeedPage, type Pin } from "../api/pins.api";
 import { pinKeys } from "./pinKeys";
 
@@ -19,16 +20,22 @@ const selectUniquePins = (pages: FeedPage[]): Pin[] => {
   return unique;
 };
 
-export const useFeedQuery = () =>
-  useInfiniteQuery({
-    queryKey: pinKeys.feeds(),
+export const useFeedQuery = () => {
+  const { user } = useAuth();
+  const scope = user?._id ?? "guest";
+
+  return useInfiniteQuery({
+    queryKey: pinKeys.feed(scope),
     queryFn: ({ pageParam, signal }) => pinsApi.getFeed(pageParam, signal),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage.nextCursor) return undefined;
-      const previousCursor = allPages.at(-2)?.nextCursor;
-      if (lastPage.nextCursor === previousCursor) return undefined;
-      return lastPage.nextCursor;
+      const next = lastPage.nextCursor;
+      if (!next) return undefined;
+      // Never repeat any previously seen cursor (prevents loops on cache expiry fallback).
+      const seenCursors = allPages.slice(0, -1).map((page) => page.nextCursor);
+      if (seenCursors.includes(next)) return undefined;
+      return next;
     },
     select: (data) => selectUniquePins(data.pages),
   });
+};

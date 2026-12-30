@@ -1,6 +1,7 @@
 export const pinKeys = {
   all: ["pins"] as const,
   feeds: () => [...pinKeys.all, "feed"] as const,
+  feed: (scope: string) => [...pinKeys.feeds(), scope] as const,
   details: () => [...pinKeys.all, "detail"] as const,
   detail: (id: string) => [...pinKeys.details(), id] as const,
   similars: () => [...pinKeys.all, "similar"] as const,
