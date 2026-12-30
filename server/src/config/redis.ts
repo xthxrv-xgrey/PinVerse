@@ -11,20 +11,51 @@ export const redisClient = createClient({
   },
 });
 
+let resolveInitialConnect: (() => void) | null = null;
+const initialConnectPromise = new Promise<void>((resolve) => {
+  resolveInitialConnect = resolve;
+});
+
+const markInitialConnectDone = () => {
+  resolveInitialConnect?.();
+  resolveInitialConnect = null;
+};
+
 redisClient.on('error', (error: unknown) => {
   logger.error({ err: error }, 'Redis client error');
+  markInitialConnectDone();
+});
+
+redisClient.on('ready', () => {
+  markInitialConnectDone();
 });
 
 redisClient.on('connect', () => {
   logger.info('Redis client connected');
 });
 
+export const waitForInitialRedisConnect = (timeoutMs = 2500): Promise<void> => {
+  if (redisClient.isReady) return Promise.resolve();
+  return Promise.race([
+    initialConnectPromise,
+    new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, timeoutMs);
+      timer.unref();
+    }),
+  ]);
+};
+
 export const connectRedis = async (): Promise<void> => {
-  if (redisClient.isOpen) return;
+  if (redisClient.isOpen) {
+    markInitialConnectDone();
+    return;
+  }
 
   try {
     await redisClient.connect();
   } catch (error) {
     logger.error({ err: error }, 'Initial Redis connection failed; rate limiting will fail open');
+  } finally {
+    markInitialConnectDone();
   }
 };

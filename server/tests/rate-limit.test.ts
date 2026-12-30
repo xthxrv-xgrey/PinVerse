@@ -54,4 +54,38 @@ describe('Redis rate limiter fail-open behavior', () => {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });
+
+  it('recovers and enforces 429 when Redis connects after store init', async () => {
+    let loaded = false;
+    let count = 0;
+    const sendMock = mock.method(redisClient, 'sendCommand', async (args: string[]) => {
+      if (args[0] === 'SCRIPT' && args[1] === 'LOAD') {
+        loaded = true;
+        return 'sha-test';
+      }
+      if (args[0] === 'EVALSHA') {
+        if (!loaded) {
+          throw new Error('NOSCRIPT No matching script');
+        }
+        count += 1;
+        return [count, 60_000];
+      }
+      return null;
+    });
+
+    const { server, baseUrl } = await startTestApp();
+    try {
+      // Simulate requests after Redis comes up (limit for authLogoutAllLimiter is 10)
+      const statuses: number[] = [];
+      for (let i = 0; i < 11; i++) {
+        const res = await fetch(`${baseUrl}/test-limit`, { method: 'POST' });
+        statuses.push(res.status);
+      }
+      assert.deepEqual(statuses.slice(0, 10), Array(10).fill(200));
+      assert.equal(statuses[10], 429);
+      assert.ok(sendMock.mock.callCount() >= 11);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
 });

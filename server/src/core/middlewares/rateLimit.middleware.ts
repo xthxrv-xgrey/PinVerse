@@ -3,7 +3,7 @@ import { RedisStore } from 'rate-limit-redis';
 import type { Request, Response } from 'express';
 import logger from '#config/logger.js';
 import { RATE_LIMITS } from '#config/rateLimits.js';
-import { redisClient } from '#config/redis.js';
+import { redisClient, waitForInitialRedisConnect } from '#config/redis.js';
 
 const sendRateLimitError = (_req: Request, res: Response) => {
   res.status(429).json({
@@ -24,8 +24,8 @@ const userOrIpKey = (req: Request): string => {
   return ipKey(req);
 };
 
-const createRedisStore = (prefix: string) =>
-  new RedisStore({
+const createRedisStore = (prefix: string) => {
+  const store = new RedisStore({
     prefix,
     sendCommand: async (...args: string[]) => {
       try {
@@ -36,6 +36,33 @@ const createRedisStore = (prefix: string) =>
       }
     },
   });
+
+  // Defer script loading until the initial Redis connect attempt finishes so
+  // importing routers before connectRedis() does not log "The client is closed".
+  const originalInit = store.init.bind(store);
+  store.init = async (options) => {
+    await waitForInitialRedisConnect();
+    if (!redisClient.isReady) {
+      const deferredNoScript = () => {
+        const p = Promise.reject(new Error('NOSCRIPT'));
+        p.catch(() => {});
+        return p;
+      };
+      const internal = store as unknown as {
+        windowMs: number;
+        incrementScriptSha: Promise<string>;
+        getScriptSha: Promise<string>;
+      };
+      internal.windowMs = options.windowMs;
+      internal.incrementScriptSha = deferredNoScript();
+      internal.getScriptSha = deferredNoScript();
+      return;
+    }
+    return originalInit(options);
+  };
+
+  return store;
+};
 
 const createLimiter = (
   config: { windowMs: number; limit: number | ValueDeterminingMiddleware<number>; prefix: string },
