@@ -6,6 +6,7 @@ import { embedPin, embedQuery, embedSearchImage } from '#core/services/embedding
 import { pinDao } from '../dao/pin.dao.js';
 import { likeDao } from '../dao/like.dao.js';
 import { pinViewDao } from '../dao/pin-view.dao.js';
+import { notificationService } from '#features/notification/services/notification.service.js';
 import { generateImageTitle } from '#core/services/title.service.js';
 
 const PAGE_SIZE = 20;
@@ -54,16 +55,18 @@ export const pinService = {
   },
 
   async like(id: string, userId: string) {
-    const exists = await pinDao.exists(id);
-    if (!exists) throw new ApiError(404, 'Pin not found');
+    const ownerId = await pinDao.findOwnerId(id);
+    if (!ownerId) throw new ApiError(404, 'Pin not found');
 
     await likeDao.add(userId, id);
+    await notificationService.notifyLike(ownerId, userId, id);
     const likeCount = await likeDao.countByPin(id);
     return { likeCount, likedByMe: true };
   },
 
   async unlike(id: string, userId: string) {
     await likeDao.remove(userId, id);
+    await notificationService.removeLikeNotification(userId, id);
     const likeCount = await likeDao.countByPin(id);
     return { likeCount, likedByMe: false };
   },

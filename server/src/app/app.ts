@@ -20,6 +20,7 @@ import authRouter from '#features/auth/auth.router.js';
 import userRouter from '#features/user/user.router.js';
 import pinRouter from '#features/pin/pin.router.js';
 import boardRouter from '#features/board/board.router.js';
+import notificationRouter from '#features/notification/notification.router.js';
 
 // Initialize Express app
 const app = express();
@@ -52,6 +53,7 @@ app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/users', userRouter);
 app.use('/api/v1/pins', pinRouter);
 app.use('/api/v1/boards', boardRouter);
+app.use('/api/v1/notifications', notificationRouter);
 
 // Handle undefined routes (404)
 app.use((_req: Request, _res: Response, next: NextFunction) => {

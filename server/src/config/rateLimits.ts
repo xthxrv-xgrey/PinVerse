@@ -36,4 +36,7 @@ export const RATE_LIMITS = {
   myBoards: { windowMs: 60 * 1000, limit: 120, prefix: 'rl:my-boards:' },
   boardRead: { windowMs: 60 * 1000, userLimit: 120, guestLimit: 600, prefix: 'rl:board-read:' },
   boardPins: { windowMs: 60 * 1000, userLimit: 120, guestLimit: 600, prefix: 'rl:board-pins:' },
+  listNotifications: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:list-notifications:' },
+  unreadNotifications: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:unread-notifications:' },
+  markNotificationsRead: { windowMs: 60 * 1000, limit: 30, prefix: 'rl:read-notifications:' },
 } as const;

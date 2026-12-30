@@ -2,6 +2,7 @@ import ApiError from '#core/errors/ApiError.js';
 import { assertTextAllowed } from '#core/services/moderation.service.js';
 import { pinDao } from '../dao/pin.dao.js';
 import { commentDao } from '../dao/comment.dao.js';
+import { notificationService } from '#features/notification/services/notification.service.js';
 
 const PAGE_SIZE = 20;
 
@@ -14,12 +15,14 @@ export const commentService = {
   },
 
   async create(pinId: string, userId: string, text: string) {
-    const exists = await pinDao.exists(pinId);
-    if (!exists) throw new ApiError(404, 'Pin not found');
+    const ownerId = await pinDao.findOwnerId(pinId);
+    if (!ownerId) throw new ApiError(404, 'Pin not found');
 
     await assertTextAllowed({ comment: text });
 
-    return commentDao.create({ pinId, userId, text });
+    const comment = await commentDao.create({ pinId, userId, text });
+    await notificationService.notifyComment(ownerId, userId, pinId, String(comment._id));
+    return comment;
   },
 
   async remove(pinId: string, commentId: string, userId: string) {
@@ -41,5 +44,6 @@ export const commentService = {
     }
 
     await commentDao.deleteById(commentId);
+    await notificationService.removeCommentNotification(commentId);
   },
 };

@@ -133,3 +133,14 @@ export const deleteBoardLimiter = createLimiter(RATE_LIMITS.deleteBoard, userOrI
 export const boardPinsLimiter = createOptionalAuthLimiter(RATE_LIMITS.boardPins);
 export const savePinInBoardLimiter = createLimiter(RATE_LIMITS.savePinInBoard, userOrIpKey);
 export const deletePinInBoardLimiter = createLimiter(RATE_LIMITS.deletePinInBoard, userOrIpKey);
+
+// Notification limiters
+export const listNotificationsLimiter = createLimiter(RATE_LIMITS.listNotifications, userOrIpKey);
+export const unreadNotificationsLimiter = createLimiter(
+  RATE_LIMITS.unreadNotifications,
+  userOrIpKey
+);
+export const markNotificationsReadLimiter = createLimiter(
+  RATE_LIMITS.markNotificationsRead,
+  userOrIpKey
+);

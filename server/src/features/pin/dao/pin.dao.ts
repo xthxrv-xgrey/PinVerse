@@ -6,6 +6,7 @@ import { UserModel } from '#features/user/models/user.model.js';
 import { LikeModel } from '../models/like.model.js';
 import { PinViewModel } from '../models/pin-view.model.js';
 import { CommentModel } from '../models/comment.model.js';
+import { NotificationModel } from '#features/notification/models/notification.model.js';
 
 type NewPin = {
   userId: string;
@@ -42,6 +43,11 @@ export const pinDao = {
   create: (data: NewPin) => PinModel.create(data),
 
   exists: async (id: string) => Boolean(await PinModel.exists({ _id: id })),
+
+  findOwnerId: async (id: string): Promise<string | null> => {
+    const pin = await PinModel.findById(id).select('userId').lean();
+    return pin ? pin.userId.toString() : null;
+  },
 
   findById: async (id: string) => {
     const pin = await PinModel.findById(id).lean();
@@ -220,6 +226,7 @@ export const pinDao = {
       await LikeModel.deleteMany({ pinId: id }, { session });
       await PinViewModel.deleteMany({ pinId: id }, { session });
       await CommentModel.deleteMany({ pinId: id }, { session });
+      await NotificationModel.deleteMany({ pinId: id }, { session });
 
       return pin;
     }),

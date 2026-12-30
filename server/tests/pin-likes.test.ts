@@ -44,7 +44,7 @@ describe('pin likes', () => {
   });
 
   it('likes a pin idempotently and returns updated count', async () => {
-    mock.method(pinDao, 'exists', async () => true);
+    mock.method(pinDao, 'findOwnerId', async () => USER_ID);
     const addMock = mock.method(likeDao, 'add', async () => {});
     mock.method(likeDao, 'countByPin', async () => 1);
 
@@ -57,7 +57,7 @@ describe('pin likes', () => {
   });
 
   it('throws 404 when liking a non-existent pin', async () => {
-    mock.method(pinDao, 'exists', async () => false);
+    mock.method(pinDao, 'findOwnerId', async () => null);
 
     await assert.rejects(
       () => pinService.like(PIN_ID, USER_ID),
@@ -68,6 +68,11 @@ describe('pin likes', () => {
   it('unlikes a pin idempotently and returns updated count', async () => {
     const removeMock = mock.method(likeDao, 'remove', async () => {});
     mock.method(likeDao, 'countByPin', async () => 0);
+    // Avoid touching MongoDB for notification cleanup in unit test
+    const { notificationService } = await import(
+      '#features/notification/services/notification.service.js'
+    );
+    mock.method(notificationService, 'removeLikeNotification', async () => {});
 
     const first = await pinService.unlike(PIN_ID, USER_ID);
     const second = await pinService.unlike(PIN_ID, USER_ID);

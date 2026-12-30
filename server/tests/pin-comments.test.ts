@@ -61,7 +61,7 @@ describe('pin comments', () => {
   });
 
   it('creates a comment only when moderation returns strictly allowed=true', async () => {
-    mock.method(pinDao, 'exists', async () => true);
+    mock.method(pinDao, 'findOwnerId', async () => AUTHOR_ID);
     mock.method(ai.models, 'generateContent', async () => ({
       text: JSON.stringify({ allowed: true, reason: 'safe' }),
     }));
@@ -76,7 +76,7 @@ describe('pin comments', () => {
   });
 
   it('fails closed with 422 and does not save when moderation rejects or errors', async () => {
-    mock.method(pinDao, 'exists', async () => true);
+    mock.method(pinDao, 'findOwnerId', async () => AUTHOR_ID);
     const createMock = mock.method(commentDao, 'create', async () => {
       throw new Error('should not be called');
     });
@@ -100,6 +100,10 @@ describe('pin comments', () => {
       userId: AUTHOR_ID,
     }));
     const deleteMock = mock.method(commentDao, 'deleteById', async () => ({ deletedCount: 1 }));
+    const { notificationService } = await import(
+      '#features/notification/services/notification.service.js'
+    );
+    mock.method(notificationService, 'removeCommentNotification', async () => {});
 
     await assert.doesNotReject(() => commentService.remove(PIN_ID, COMMENT_ID, AUTHOR_ID));
     await assert.doesNotReject(() => commentService.remove(PIN_ID, COMMENT_ID, PIN_OWNER_ID));
@@ -120,6 +124,10 @@ describe('pin comments', () => {
       userId: AUTHOR_ID,
     }));
     const deleteMock = mock.method(commentDao, 'deleteById', async () => ({ deletedCount: 1 }));
+    const { notificationService } = await import(
+      '#features/notification/services/notification.service.js'
+    );
+    mock.method(notificationService, 'removeCommentNotification', async () => {});
 
     await assert.rejects(
       () => commentService.remove(PIN_ID, COMMENT_ID, PIN_OWNER_ID),
