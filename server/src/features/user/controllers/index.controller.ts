@@ -6,3 +6,5 @@ export { updateAvatar } from './update-avatar.controller.js';
 export { followUser } from './follow-user.controller.js';
 export { unfollowUser } from './unfollow-user.controller.js';
 export { searchUsers } from './search-users.controller.js';
+export { getFollowers } from './get-followers.controller.js';
+export { getFollowing } from './get-following.controller.js';

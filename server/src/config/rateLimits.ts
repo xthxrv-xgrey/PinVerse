@@ -35,6 +35,8 @@ export const RATE_LIMITS = {
   userPins: { windowMs: 60 * 1000, limit: 600, prefix: 'rl:user-pins:' },
   userBoards: { windowMs: 60 * 1000, limit: 600, prefix: 'rl:user-boards:' },
   searchUsers: { windowMs: 60 * 1000, limit: 120, prefix: 'rl:search-users:' },
+  userFollowers: { windowMs: 60 * 1000, userLimit: 120, guestLimit: 600, prefix: 'rl:user-followers:' },
+  userFollowing: { windowMs: 60 * 1000, userLimit: 120, guestLimit: 600, prefix: 'rl:user-following:' },
   myBoards: { windowMs: 60 * 1000, limit: 120, prefix: 'rl:my-boards:' },
   boardRead: { windowMs: 60 * 1000, userLimit: 120, guestLimit: 600, prefix: 'rl:board-read:' },
   boardPins: { windowMs: 60 * 1000, userLimit: 120, guestLimit: 600, prefix: 'rl:board-pins:' },

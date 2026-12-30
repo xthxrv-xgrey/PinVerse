@@ -39,6 +39,10 @@ const userSchema = new Schema(
       maxlength: 160,
       default: '',
     },
+    followListsPrivate: {
+      type: Boolean,
+      default: false,
+    },
     avatarPublicId: { type: String, select: false },
   },
   { timestamps: true }

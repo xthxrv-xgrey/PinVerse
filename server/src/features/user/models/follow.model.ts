@@ -9,7 +9,8 @@ const followSchema = new Schema(
 );
 
 followSchema.index({ followerId: 1, followingId: 1 }, { unique: true }); // one follow per pair & fast followingCount
-followSchema.index({ followingId: 1 }); // fast followerCount
+followSchema.index({ followerId: 1, _id: -1 }); // cursor-paginated following list
+followSchema.index({ followingId: 1, _id: -1 }); // cursor-paginated followers list & followerCount
 
 export type Follow = InferSchemaType<typeof followSchema>;
 export const FollowModel = model('Follow', followSchema);

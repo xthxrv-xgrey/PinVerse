@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { objectIdSchema } from '#core/schemas/objectId.schema.js';
 
 const reserved = ['me', 'admin', 'search'];
 
@@ -24,7 +25,12 @@ export const updateProfileSchema = z
       .regex(/^[a-z0-9_]+$/, 'Use only letters, numbers and _')
       .refine((value) => !reserved.includes(value), 'This username is reserved')
       .optional(),
+    followListsPrivate: z.boolean().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, 'Nothing to update');
+
+export const followListQuerySchema = z.object({
+  cursor: z.preprocess((val) => (val === '' ? undefined : val), objectIdSchema.optional()),
+});
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

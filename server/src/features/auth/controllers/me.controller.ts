@@ -16,6 +16,7 @@ export const meController = (req: Request, res: Response) => {
     email: user.email,
     avatar: user.avatar,
     bio: user.bio,
+    followListsPrivate: Boolean(user.followListsPrivate),
   };
 
   sendResponse(res, 200, { user: safeUser }, 'User fetched successfully!');

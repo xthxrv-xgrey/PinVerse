@@ -11,9 +11,13 @@ import {
   userBoardsLimiter,
   followUserLimiter,
   searchUsersLimiter,
+  userFollowersLimiter,
+  userFollowingLimiter,
 } from '#core/middlewares/rateLimit.middleware.js';
 import {
   followUser,
+  getFollowers,
+  getFollowing,
   getUserBoards,
   getUserPins,
   getUserProfile,
@@ -42,7 +46,19 @@ router.get('/:username', optionalAuth, userProfileLimiter, asyncHandler(getUserP
 router.get('/:username/pins', userPinsLimiter, asyncHandler(getUserPins)); // ?cursor=
 router.get('/:username/boards', userBoardsLimiter, asyncHandler(getUserBoards)); // public boards only
 
-// follow (logged in; no follower/following list routes)
+// follow (logged in for mutations; optionalAuth for privacy-aware lists)
+router.get(
+  '/:username/followers',
+  optionalAuth,
+  userFollowersLimiter,
+  asyncHandler(getFollowers)
+);
+router.get(
+  '/:username/following',
+  optionalAuth,
+  userFollowingLimiter,
+  asyncHandler(getFollowing)
+);
 router.put('/:username/follow', authMiddleware, followUserLimiter, asyncHandler(followUser));
 router.delete('/:username/follow', authMiddleware, followUserLimiter, asyncHandler(unfollowUser));
 

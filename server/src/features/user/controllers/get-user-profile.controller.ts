@@ -12,5 +12,10 @@ export const getUserProfile = async (req: Request, res: Response) => {
 
   const stats = await followService.getStats(user._id.toString(), req.user?._id.toString());
 
-  sendResponse(res, 200, { user: { ...user, ...stats } }, 'Profile fetched successfully');
+  sendResponse(
+    res,
+    200,
+    { user: { ...user, followListsPrivate: Boolean(user.followListsPrivate), ...stats } },
+    'Profile fetched successfully'
+  );
 };

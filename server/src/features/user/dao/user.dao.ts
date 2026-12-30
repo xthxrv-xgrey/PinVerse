@@ -24,7 +24,7 @@ export const userDao = {
    * Find user by username from public profile
    */
   findPublicProfile: (username: string) =>
-    UserModel.findOne({ username }).select('_id name username avatar bio').lean(),
+    UserModel.findOne({ username }).select('_id name username avatar bio followListsPrivate').lean(),
 
   /**
    * Prefix search on username using the unique username index.
@@ -57,8 +57,15 @@ export const userDao = {
       { $set: data },
       { returnDocument: 'after', runValidators: true }
     )
-      .select('_id name username avatar bio')
+      .select('_id name username avatar bio followListsPrivate')
       .lean(),
+
+  findSummariesByIds: (ids: string[]) =>
+    ids.length > 0
+      ? UserModel.find({ _id: { $in: ids } })
+          .select('_id name username avatar')
+          .lean()
+      : Promise.resolve([]),
 
   // returns the user as it was BEFORE the update, to get the old image id
   replaceAvatar: (userId: string, avatar: string, avatarPublicId: string) =>
