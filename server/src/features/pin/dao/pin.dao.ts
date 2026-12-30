@@ -106,10 +106,36 @@ export const pinDao = {
   },
 
   setEmbedding: (id: string, embedding: number[]) =>
-    PinModel.updateOne({ _id: id }, { embedding, embeddingStatus: 'ready' }),
+    PinModel.updateOne(
+      { _id: id },
+      { $set: { embedding, embeddingStatus: 'ready' }, $inc: { embeddingAttempts: 1 } }
+    ),
 
   setEmbeddingFailed: (id: string) =>
-    PinModel.updateOne({ _id: id }, { embeddingStatus: 'failed' }),
+    PinModel.updateOne(
+      { _id: id },
+      { $set: { embeddingStatus: 'failed' }, $inc: { embeddingAttempts: 1 } }
+    ),
+
+  findRetryableEmbeddings: (staleBefore: Date, maxAttempts: number) =>
+    PinModel.find({
+      $and: [
+        {
+          $or: [
+            { embeddingStatus: 'failed' },
+            { embeddingStatus: 'pending', updatedAt: { $lt: staleBefore } },
+          ],
+        },
+        {
+          $or: [
+            { embeddingAttempts: { $lt: maxAttempts } },
+            { embeddingAttempts: { $exists: false } },
+          ],
+        },
+      ],
+    })
+      .select('_id publicId title')
+      .lean(),
 
   search: (queryVector: number[]) => findByVector(queryVector),
 

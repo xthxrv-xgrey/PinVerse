@@ -14,6 +14,7 @@ const pinSchema = new Schema(
       enum: ['pending', 'ready', 'failed'],
       default: 'pending',
     },
+    embeddingAttempts: { type: Number, default: 0, select: false },
   },
   { timestamps: true }
 );

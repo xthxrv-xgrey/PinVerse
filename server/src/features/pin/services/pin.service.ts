@@ -7,6 +7,8 @@ import { pinDao } from '../dao/pin.dao.js';
 import { generateImageTitle } from '#core/services/title.service.js';
 
 const PAGE_SIZE = 20;
+const MAX_EMBEDDING_ATTEMPTS = 3;
+const STALE_PENDING_MS = 5 * 60 * 1000;
 
 // runs in the background; never throws
 const indexPin = async (id: string, publicId: string, title: string) => {
@@ -78,6 +80,21 @@ export const pinService = {
       await deleteImage(pin.publicId);
     } catch (error) {
       logger.error({ err: error, pinId: id, publicId: pin.publicId }, 'Failed to delete pin image');
+    }
+  },
+
+  async retryIncompleteEmbeddings() {
+    try {
+      const staleBefore = new Date(Date.now() - STALE_PENDING_MS);
+      const pins = await pinDao.findRetryableEmbeddings(staleBefore, MAX_EMBEDDING_ATTEMPTS);
+      if (pins.length === 0) return;
+
+      logger.info({ count: pins.length }, 'Retrying incomplete pin embeddings at startup');
+      for (const pin of pins) {
+        await indexPin(String(pin._id), pin.publicId, pin.title ?? '');
+      }
+    } catch (error) {
+      logger.error({ err: error }, 'Startup embedding retry sweep failed');
     }
   },
 };
