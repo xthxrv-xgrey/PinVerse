@@ -9,8 +9,8 @@ import {
   Download,
   ExternalLink,
   Heart,
-  Link2,
   RefreshCw,
+  Share2,
   Trash2,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -28,6 +28,7 @@ import PinComments from "@/features/pins/ui/components/PinComments";
 import PinGridSkeleton from "@/features/pins/ui/components/PinGridSkeleton";
 import StateView from "@/features/pins/ui/components/StateView";
 import ConfirmDialog from "@/shared/components/ConfirmDialog";
+import ShareModal from "@/shared/components/ShareModal";
 
 const actionClass =
   "inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors duration-150 hover:bg-foreground hover:text-background";
@@ -39,9 +40,9 @@ const PinDetails = () => {
   const { pinId } = useParams();
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
-  const [copiedId, setCopiedId] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const pinQuery = usePinQuery(pinId);
   const similarQuery = useSimilarPinsQuery(pinId);
@@ -166,16 +167,6 @@ const PinDetails = () => {
     ["Orientation", orientation],
     ...(isOwner ? [["Search status", current.embeddingStatus]] : []),
   ];
-
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopiedId(current._id);
-      toast.success("Link copied");
-    } catch {
-      toast.error("Couldn't copy link");
-    }
-  };
 
   const handleSaveClick = () => {
     if (!isAuthenticated) {
@@ -329,9 +320,12 @@ const PinDetails = () => {
             >
               <Download size={14} strokeWidth={2} aria-hidden="true" /> Download
             </a>
-            <button type="button" onClick={copyLink} className={actionClass}>
-              <Link2 size={14} strokeWidth={2} aria-hidden="true" />{" "}
-              {copiedId === current._id ? "Copied" : "Copy link"}
+            <button
+              type="button"
+              onClick={() => setShareOpen(true)}
+              className={actionClass}
+            >
+              <Share2 size={14} strokeWidth={2} aria-hidden="true" /> Share
             </button>
             <a
               href={current.imageUrl}
@@ -413,6 +407,14 @@ const PinDetails = () => {
         isPending={deleteMutation.isPending}
         onConfirm={() => void handleConfirmDelete()}
         onCancel={() => setConfirmOpen(false)}
+      />
+
+      <ShareModal
+        open={shareOpen}
+        url={`${window.location.origin}/pin/${encodeURIComponent(current._id)}`}
+        title={current.title || "PinVerse Pin"}
+        text={current.title || "Check out this pin on PinVerse"}
+        onClose={() => setShareOpen(false)}
       />
     </div>
   );

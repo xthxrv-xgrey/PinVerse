@@ -1,11 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
-import { CircleUserRound, Pencil, UserCheck, UserPlus } from "lucide-react";
+import {
+  CircleUserRound,
+  Pencil,
+  Share2,
+  UserCheck,
+  UserPlus,
+} from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { getApiErrorMessage } from "@/libs/apiError";
 import type { PublicUser } from "@/features/users/api/users.api";
 import { useToggleFollowMutation } from "@/features/users/queries/useUserMutations";
+import ShareModal from "@/shared/components/ShareModal";
 import FollowListDialog from "./FollowListDialog";
 
 interface ProfileHeaderProps {
@@ -20,6 +27,7 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
   const [openList, setOpenList] = useState<"followers" | "following" | null>(
     null,
   );
+  const [shareOpen, setShareOpen] = useState(false);
 
   const followerCount = profile.followerCount ?? 0;
   const followingCount = profile.followingCount ?? 0;
@@ -100,38 +108,49 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
         </div>
       </div>
 
-      {isOwnProfile ? (
-        <Link
-          to="/settings"
-          className="inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
-        >
-          <Pencil size={14} strokeWidth={2} aria-hidden="true" />
-          Edit profile
-        </Link>
-      ) : (
+      <div className="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
-          onClick={() => void handleFollowClick()}
-          aria-pressed={followedByMe}
-          className={
-            followedByMe
-              ? "inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
-              : "inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-4 text-xs font-semibold uppercase tracking-[0.12em] text-background transition-colors hover:bg-accent-hover"
-          }
+          onClick={() => setShareOpen(true)}
+          className="inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
         >
-          {followedByMe ? (
-            <>
-              <UserCheck size={14} strokeWidth={2} aria-hidden="true" />
-              Following
-            </>
-          ) : (
-            <>
-              <UserPlus size={14} strokeWidth={2} aria-hidden="true" />
-              Follow
-            </>
-          )}
+          <Share2 size={14} strokeWidth={2} aria-hidden="true" />
+          Share
         </button>
-      )}
+
+        {isOwnProfile ? (
+          <Link
+            to="/settings"
+            className="inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
+          >
+            <Pencil size={14} strokeWidth={2} aria-hidden="true" />
+            Edit profile
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void handleFollowClick()}
+            aria-pressed={followedByMe}
+            className={
+              followedByMe
+                ? "inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-foreground hover:text-background"
+                : "inline-flex h-10 w-fit shrink-0 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-4 text-xs font-semibold uppercase tracking-[0.12em] text-background transition-colors hover:bg-accent-hover"
+            }
+          >
+            {followedByMe ? (
+              <>
+                <UserCheck size={14} strokeWidth={2} aria-hidden="true" />
+                Following
+              </>
+            ) : (
+              <>
+                <UserPlus size={14} strokeWidth={2} aria-hidden="true" />
+                Follow
+              </>
+            )}
+          </button>
+        )}
+      </div>
 
       {openList && (
         <FollowListDialog
@@ -141,6 +160,14 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
           onClose={() => setOpenList(null)}
         />
       )}
+
+      <ShareModal
+        open={shareOpen}
+        url={`${window.location.origin}/u/${encodeURIComponent(profile.username)}`}
+        title={`${profile.name} (@${profile.username}) on PinVerse`}
+        text={`Check out ${profile.name} (@${profile.username}) on PinVerse`}
+        onClose={() => setShareOpen(false)}
+      />
     </header>
   );
 };
