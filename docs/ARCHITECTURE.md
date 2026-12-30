@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   U[Browser] --> FE[React client<br/>Vercel, pinverse.in]
-  FE --> API[Express API<br/>Render]
+  FE -->|direct HTTPS| API[Express API<br/>Render, api.pinverse.in]
   API --> DB[(MongoDB Atlas<br/>+ Vector Search)]
   API --> RD[(Redis<br/>Rate Limiting)]
   API --> CL[Cloudinary<br/>Media]
@@ -152,5 +152,5 @@ sequenceDiagram
 
 - **Access + refresh tokens with `Session` model**: One session per login, with a 15s grace window (`previousRefreshTokenHash`) so concurrent tab refreshes do not invalidate the session.
 - **Redis rate limiting**: Shared fail-fast `redis` client (`disableOfflineQueue: true`) + `rate-limit-redis` with `passOnStoreError: true` so Redis outages never block requests or startup. Limits live in `src/config/rateLimits.ts`.
-- **Trust proxy = 3**: Matches the Render + Cloudflare (+ Vercel rewrite) proxy chain to prevent `X-Forwarded-For` spoofing on direct Render calls.
+- **Trust proxy = 3**: The client calls `https://api.pinverse.in` directly (passing through Cloudflare and Render's internal proxy chain), so `trust proxy = 3` prevents `X-Forwarded-For` spoofing while seeing the real client IP.
 - **Cloudinary & MongoDB Atlas Vector Search**: Media stored on Cloudinary (`publicId` hidden from API responses); 768-d Gemini embeddings stored on `Pin` documents, with a one-time startup retry for `failed` or stale `pending` pins.
