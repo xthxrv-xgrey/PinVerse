@@ -29,6 +29,16 @@ app.set('trust proxy', 1);
 
 // Global middleware
 app.use(httpLogger);
+app.use((req: Request, _res: Response, next: NextFunction) => {
+  req.log.info(
+    {
+      ip: req.ip,
+      xForwardedFor: req.get('x-forwarded-for'),
+    },
+    'Temporary IP debug'
+  );
+  next();
+});
 app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
