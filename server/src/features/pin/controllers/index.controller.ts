@@ -18,3 +18,8 @@ export { deletePin } from './delete-pin.controller.js';
 export { likePin } from './like-pin.controller.js';
 export { unlikePin } from './unlike-pin.controller.js';
 export { recordPinView } from './record-pin-view.controller.js';
+
+// Comments
+export { listComments } from './list-comments.controller.js';
+export { createComment } from './create-comment.controller.js';
+export { deleteComment } from './delete-comment.controller.js';

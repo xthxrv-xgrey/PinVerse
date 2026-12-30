@@ -120,6 +120,9 @@ export const createPinLimiter = createLimiter(RATE_LIMITS.createPin, userOrIpKey
 export const deletePinLimiter = createLimiter(RATE_LIMITS.deletePin, userOrIpKey);
 export const likePinLimiter = createLimiter(RATE_LIMITS.likePin, userOrIpKey);
 export const viewPinLimiter = createLimiter(RATE_LIMITS.viewPin, userOrIpKey);
+export const listCommentsLimiter = createLimiter(RATE_LIMITS.listComments, ipKey);
+export const createCommentLimiter = createLimiter(RATE_LIMITS.createComment, userOrIpKey);
+export const deleteCommentLimiter = createLimiter(RATE_LIMITS.deleteComment, userOrIpKey);
 
 // Board limiters
 export const createBoardLimiter = createLimiter(RATE_LIMITS.createBoard, userOrIpKey);

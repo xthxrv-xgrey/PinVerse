@@ -14,6 +14,9 @@ import {
   deletePinLimiter,
   likePinLimiter,
   viewPinLimiter,
+  listCommentsLimiter,
+  createCommentLimiter,
+  deleteCommentLimiter,
 } from '#core/middlewares/rateLimit.middleware.js';
 import {
   createPin,
@@ -27,6 +30,9 @@ import {
   likePin,
   unlikePin,
   recordPinView,
+  listComments,
+  createComment,
+  deleteComment,
 } from './controllers/index.controller.js';
 
 const router = Router();
@@ -55,6 +61,7 @@ router.post(
 
 // Pin operations
 router.get('/:id/similar', similarPinsLimiter, asyncHandler(similarPins));
+router.get('/:id/comments', listCommentsLimiter, asyncHandler(listComments));
 router.get('/:id', optionalAuth, getPinLimiter, asyncHandler(getPin));
 
 // Protected operations
@@ -63,5 +70,12 @@ router.delete('/:id', authMiddleware, deletePinLimiter, asyncHandler(deletePin))
 router.put('/:id/like', authMiddleware, likePinLimiter, asyncHandler(likePin));
 router.delete('/:id/like', authMiddleware, likePinLimiter, asyncHandler(unlikePin));
 router.post('/:id/view', authMiddleware, viewPinLimiter, asyncHandler(recordPinView));
+router.post('/:id/comments', authMiddleware, createCommentLimiter, asyncHandler(createComment));
+router.delete(
+  '/:id/comments/:commentId',
+  authMiddleware,
+  deleteCommentLimiter,
+  asyncHandler(deleteComment)
+);
 
 export default router;

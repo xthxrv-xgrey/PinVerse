@@ -5,6 +5,7 @@ import { BoardPinModel } from '#features/board/models/board-pin.model.js';
 import { UserModel } from '#features/user/models/user.model.js';
 import { LikeModel } from '../models/like.model.js';
 import { PinViewModel } from '../models/pin-view.model.js';
+import { CommentModel } from '../models/comment.model.js';
 
 type NewPin = {
   userId: string;
@@ -169,6 +170,7 @@ export const pinDao = {
 
       await LikeModel.deleteMany({ pinId: id }, { session });
       await PinViewModel.deleteMany({ pinId: id }, { session });
+      await CommentModel.deleteMany({ pinId: id }, { session });
 
       return pin;
     }),

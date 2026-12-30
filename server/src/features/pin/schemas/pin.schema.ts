@@ -24,3 +24,20 @@ export const searchPinsQuerySchema = z.object({
     .min(1, 'Query must be 1-200 characters')
     .max(200, 'Query must be 1-200 characters'),
 });
+
+export const createCommentBodySchema = z.object({
+  text: z
+    .string({ error: 'Comment must be text' })
+    .trim()
+    .min(1, 'Comment cannot be empty')
+    .max(300, 'Comment must be 300 characters or fewer'),
+});
+
+export const commentListQuerySchema = z.object({
+  cursor: z.preprocess((val) => (val === '' ? undefined : val), objectIdSchema.optional()),
+});
+
+export const commentIdParamsSchema = z.object({
+  id: objectIdSchema,
+  commentId: objectIdSchema,
+});
