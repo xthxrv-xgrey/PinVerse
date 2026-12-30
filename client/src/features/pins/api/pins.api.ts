@@ -17,6 +17,13 @@ export interface Pin {
   embeddingStatus: "pending" | "ready" | "failed";
   createdAt: string;
   author?: PinAuthor | null;
+  likeCount?: number;
+  likedByMe?: boolean;
+}
+
+export interface LikeResult {
+  likeCount: number;
+  likedByMe: boolean;
 }
 
 export interface FeedPage {
@@ -80,5 +87,19 @@ export const pinsApi = {
 
   remove: async (id: string): Promise<void> => {
     await api.delete(`${BASE}/${id}`);
+  },
+
+  like: async (id: string): Promise<LikeResult> => {
+    const res = await api.put(`${BASE}/${id}/like`);
+    return res.data.data;
+  },
+
+  unlike: async (id: string): Promise<LikeResult> => {
+    const res = await api.delete(`${BASE}/${id}/like`);
+    return res.data.data;
+  },
+
+  recordView: async (id: string): Promise<void> => {
+    await api.post(`${BASE}/${id}/view`);
   },
 };

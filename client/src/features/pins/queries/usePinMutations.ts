@@ -95,3 +95,45 @@ export const useDeletePinMutation = () => {
     },
   });
 };
+
+export const useToggleLikeMutation = (pinId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (nextLiked: boolean) =>
+      nextLiked ? pinsApi.like(pinId) : pinsApi.unlike(pinId),
+    onMutate: async (nextLiked) => {
+      const key = pinKeys.detail(pinId);
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<Pin>(key);
+
+      if (previous) {
+        const currentCount = previous.likeCount ?? 0;
+        const delta = nextLiked === Boolean(previous.likedByMe) ? 0 : nextLiked ? 1 : -1;
+        queryClient.setQueryData<Pin>(key, {
+          ...previous,
+          likedByMe: nextLiked,
+          likeCount: Math.max(0, currentCount + delta),
+        });
+      }
+
+      return { previous };
+    },
+    onError: (_err, _nextLiked, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(pinKeys.detail(pinId), context.previous);
+      }
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData<Pin>(pinKeys.detail(pinId), (old) =>
+        old
+          ? {
+              ...old,
+              likeCount: data.likeCount,
+              likedByMe: data.likedByMe,
+            }
+          : old,
+      );
+    },
+  });
+};

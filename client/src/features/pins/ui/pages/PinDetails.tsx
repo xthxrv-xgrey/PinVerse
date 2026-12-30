@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 import {
@@ -8,6 +8,7 @@ import {
   CircleUserRound,
   Download,
   ExternalLink,
+  Heart,
   Link2,
   RefreshCw,
   Trash2,
@@ -15,9 +16,13 @@ import {
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { getApiErrorMessage } from "@/libs/apiError";
 import SaveToBoardDialog from "@/features/boards/ui/components/SaveToBoardDialog";
+import { pinsApi } from "@/features/pins/api/pins.api";
 import { usePinQuery } from "@/features/pins/queries/usePinQuery";
 import { useSimilarPinsQuery } from "@/features/pins/queries/useSimilarPinsQuery";
-import { useDeletePinMutation } from "@/features/pins/queries/usePinMutations";
+import {
+  useDeletePinMutation,
+  useToggleLikeMutation,
+} from "@/features/pins/queries/usePinMutations";
 import PinGrid from "@/features/pins/ui/components/PinGrid";
 import PinGridSkeleton from "@/features/pins/ui/components/PinGridSkeleton";
 import StateView from "@/features/pins/ui/components/StateView";
@@ -40,10 +45,23 @@ const PinDetails = () => {
   const pinQuery = usePinQuery(pinId);
   const similarQuery = useSimilarPinsQuery(pinId);
   const deleteMutation = useDeletePinMutation();
+  const toggleLikeMutation = useToggleLikeMutation(pinId ?? "");
+  const lastViewedKeyRef = useRef("");
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pinId]);
+
+  const loadedPinId = pinQuery.data?._id;
+  useEffect(() => {
+    if (!isAuthenticated || !user?._id || !loadedPinId) return;
+    const viewKey = `${user._id}:${loadedPinId}`;
+    if (lastViewedKeyRef.current === viewKey) return;
+    lastViewedKeyRef.current = viewKey;
+    void pinsApi.recordView(loadedPinId).catch(() => {
+      // View tracking is best-effort and should not disrupt the user.
+    });
+  }, [isAuthenticated, user?._id, loadedPinId]);
 
   if (pinQuery.isPending) {
     return (
@@ -171,6 +189,26 @@ const PinDetails = () => {
     setSaveOpen(true);
   };
 
+  const likeCount = current.likeCount ?? 0;
+  const likedByMe = Boolean(current.likedByMe);
+
+  const handleLikeClick = async () => {
+    if (!isAuthenticated) {
+      toast.info("Please sign in to like pins.", {
+        action: {
+          label: "Sign in",
+          onClick: () => navigate("/login"),
+        },
+      });
+      return;
+    }
+    try {
+      await toggleLikeMutation.mutateAsync(!likedByMe);
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Couldn't update like. Try again."));
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (deleteMutation.isPending) return;
     try {
@@ -265,6 +303,21 @@ const PinDetails = () => {
               className={primaryActionClass}
             >
               <Bookmark size={14} strokeWidth={2} aria-hidden="true" /> Save
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleLikeClick()}
+              aria-pressed={likedByMe}
+              aria-label={likedByMe ? "Unlike pin" : "Like pin"}
+              className={likedByMe ? primaryActionClass : actionClass}
+            >
+              <Heart
+                size={14}
+                strokeWidth={2}
+                fill={likedByMe ? "currentColor" : "none"}
+                aria-hidden="true"
+              />
+              <span className="tabular-nums">{likeCount}</span>
             </button>
             <a
               href={current.imageUrl.replace(
