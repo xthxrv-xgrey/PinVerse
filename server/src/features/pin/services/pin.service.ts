@@ -5,6 +5,7 @@ import { assertImageAllowed } from '#core/services/moderation.service.js';
 import { embedPin, embedQuery, embedSearchImage } from '#core/services/embedding.service.js';
 import { pinDao } from '../dao/pin.dao.js';
 import { likeDao } from '../dao/like.dao.js';
+import { pinViewDao } from '../dao/pin-view.dao.js';
 import { generateImageTitle } from '#core/services/title.service.js';
 
 const PAGE_SIZE = 20;
@@ -65,6 +66,13 @@ export const pinService = {
     await likeDao.remove(userId, id);
     const likeCount = await likeDao.countByPin(id);
     return { likeCount, likedByMe: false };
+  },
+
+  async recordView(id: string, userId: string) {
+    const exists = await pinDao.exists(id);
+    if (!exists) throw new ApiError(404, 'Pin not found');
+
+    await pinViewDao.record(userId, id);
   },
 
   async feed(cursor?: string) {

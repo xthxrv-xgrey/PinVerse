@@ -17,3 +17,4 @@ export { createPin } from './create-pin.controller.js';
 export { deletePin } from './delete-pin.controller.js';
 export { likePin } from './like-pin.controller.js';
 export { unlikePin } from './unlike-pin.controller.js';
+export { recordPinView } from './record-pin-view.controller.js';

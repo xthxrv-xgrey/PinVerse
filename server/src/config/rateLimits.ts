@@ -20,6 +20,7 @@ export const RATE_LIMITS = {
   savePinInBoard: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:board-save-pin:' },
   deletePinInBoard: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:board-delete-pin:' },
   likePin: { windowMs: 60 * 1000, limit: 60, prefix: 'rl:like-pin:' },
+  viewPin: { windowMs: 60 * 1000, limit: 120, prefix: 'rl:view-pin:' },
 
   // Public & authenticated reads
   feed: { windowMs: 60 * 1000, limit: 600, prefix: 'rl:feed:' },

@@ -13,6 +13,7 @@ import {
   createPinLimiter,
   deletePinLimiter,
   likePinLimiter,
+  viewPinLimiter,
 } from '#core/middlewares/rateLimit.middleware.js';
 import {
   createPin,
@@ -25,6 +26,7 @@ import {
   generatePinTitle,
   likePin,
   unlikePin,
+  recordPinView,
 } from './controllers/index.controller.js';
 
 const router = Router();
@@ -60,5 +62,6 @@ router.post('/', authMiddleware, createPinLimiter, uploadSingleImage, asyncHandl
 router.delete('/:id', authMiddleware, deletePinLimiter, asyncHandler(deletePin));
 router.put('/:id/like', authMiddleware, likePinLimiter, asyncHandler(likePin));
 router.delete('/:id/like', authMiddleware, likePinLimiter, asyncHandler(unlikePin));
+router.post('/:id/view', authMiddleware, viewPinLimiter, asyncHandler(recordPinView));
 
 export default router;
