@@ -28,6 +28,8 @@ erDiagram
   PIN ||--o{ PIN_VIEW : "viewed by"
   USER ||--o{ COMMENT : "writes"
   PIN ||--o{ COMMENT : "has"
+  USER ||--o{ NOTIFICATION : "receives"
+  PIN ||--o{ NOTIFICATION : "triggers"
 
   USER {
     string email
@@ -82,6 +84,15 @@ erDiagram
     ObjectId pinId
     string text
   }
+  NOTIFICATION {
+    ObjectId recipientId
+    ObjectId actorId
+    ObjectId pinId
+    string type
+    ObjectId commentId
+    date readAt
+    date createdAt
+  }
 ```
 
 ## 3. Flows
@@ -134,6 +145,7 @@ sequenceDiagram
 - `src/features/user`: Profile, avatar upload, user pins & public boards
 - `src/features/pin`: Feed, text/image vector search, similar pins, AI title generation, create/delete pins, startup embedding retry
 - `src/features/board`: Boards CRUD, save/remove pin in board (`BoardPin` join collection + atomic `pinCount` transactions)
+- `src/features/notification`: Best-effort in-app notifications for likes and comments (30-day TTL, partial unique like index)
 
 ## 5. API routes
 
@@ -173,6 +185,9 @@ sequenceDiagram
 | `GET /api/v1/boards/:boardId/pins` | Optional | 120 / 1m (user) or 600 / 1m (IP) | Paginated pins in board |
 | `PUT /api/v1/boards/:boardId/pins/:pinId` | Private | 60 / 1m (user) | Save pin to board |
 | `DELETE /api/v1/boards/:boardId/pins/:pinId` | Private | 60 / 1m (user) | Remove pin from board |
+| `GET /api/v1/notifications` | Private | 60 / 1m (user) | Paginated notifications for current user |
+| `GET /api/v1/notifications/unread-count` | Private | 60 / 1m (user) | Unread notification count |
+| `POST /api/v1/notifications/read-all` | Private | 30 / 1m (user) | Mark all notifications as read |
 
 ## 6. Decisions
 
@@ -182,3 +197,4 @@ sequenceDiagram
 - **Cloudinary & MongoDB Atlas Vector Search**: Media stored on Cloudinary (`publicId` hidden from API responses); 768-d Gemini embeddings stored on `Pin` documents, with a one-time startup retry for `failed` or stale `pending` pins.
 - **Likes, views & comments**: `Like` is unique on `(userId, pinId)` and supports idempotent `PUT`/`DELETE`. `PinView` is unique on `(userId, pinId)` with a 30-day TTL index on `viewedAt`. `Comment` stores plain text (max 300 chars), moderated fail-closed before save, deletable by comment author or pin owner. Deleting a pin removes its `BoardPin`, `Like`, `PinView`, and `Comment` documents in the same MongoDB transaction.
 - **Personalised feed**: `GET /api/v1/pins` uses `optionalAuth` with zero Gemini calls. For active users, recent saves (5), likes (3), and views (1) are scored with recency decay (`1 / (1 + ageDays / 7)`); comments do not count. Up to 5 seeds with ready embeddings run `$vectorSearch` in parallel, excluding own and saved pins from recommendations only. Results are interleaved ~7 similar : 3 latest (up to 100 unique IDs) and cached in Redis at `feed:user:<userId>` (`{ feedId, ids }`, TTL 10m refreshed on read). Cursors encode `p:<feedId>:<offset>` so expired or rebuilt lists never reuse old offsets, then continue from the newest pin (`l:<feedId>[:<lastId>]`) skipping cached IDs. Redis or vector failures fall back to the latest feed. Client query keys are scoped by `userId` or `"guest"`.
+- **In-app notifications**: Stored in the same MongoDB database (`notifications` collection) with a 30-day TTL on `createdAt`. Created best-effort on like/comment for another user's pin (never self-actions, saves, or views), so notification failures never fail the triggering request. A partial unique index on `{ actorId, pinId, type: 'like' }` prevents duplicate like notifications on spam; unliking deletes the like notification, and deleting a comment or pin deletes its notifications. Client polls unread count every 60s only while logged in and the tab is visible.
