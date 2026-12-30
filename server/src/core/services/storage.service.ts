@@ -4,7 +4,11 @@ export const uploadImage = (buffer: Buffer, folder = 'pinverse/pins') =>
   new Promise<{ imageUrl: string; publicId: string; width: number; height: number }>(
     (resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
-        { folder, allowed_formats: ['jpg', 'png', 'webp'] },
+        {
+          folder,
+          allowed_formats: ['jpg', 'png', 'webp'],
+          transformation: [{ angle: 'exif', flags: 'force_strip' }],
+        },
         (error, result) => {
           if (error || !result) return reject(error ?? new Error('Upload failed'));
           resolve({
