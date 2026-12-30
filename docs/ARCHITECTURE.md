@@ -22,6 +22,10 @@ erDiagram
   USER ||--o{ BOARD : "owns"
   BOARD ||--o{ BOARD_PIN : "contains"
   PIN ||--o{ BOARD_PIN : "saved in"
+  USER ||--o{ LIKE : "likes"
+  PIN ||--o{ LIKE : "receives"
+  USER ||--o{ PIN_VIEW : "views"
+  PIN ||--o{ PIN_VIEW : "viewed by"
 
   USER {
     string email
@@ -61,6 +65,15 @@ erDiagram
     ObjectId boardId
     ObjectId pinId
     ObjectId userId
+  }
+  LIKE {
+    ObjectId userId
+    ObjectId pinId
+  }
+  PIN_VIEW {
+    ObjectId userId
+    ObjectId pinId
+    date viewedAt
   }
 ```
 
@@ -136,9 +149,12 @@ sequenceDiagram
 | `POST /api/v1/pins/search/image` | Private | 15 / 1m (user) | Vector image search |
 | `POST /api/v1/pins/generate-title` | Private | 15 / 1m (user) | AI pin title generation |
 | `GET /api/v1/pins/:id/similar` | Public | 300 / 1m (IP) | Vector similar pins |
-| `GET /api/v1/pins/:id` | Public | 600 / 1m (IP) | Pin details with author |
+| `GET /api/v1/pins/:id` | Optional | 120 / 1m (user) or 600 / 1m (IP) | Pin details with author, `likeCount`, and `likedByMe` |
 | `POST /api/v1/pins` | Private | 10 / 10m (user) | Create pin (image+title moderation, Cloudinary, async embedding) |
-| `DELETE /api/v1/pins/:id` | Private | 30 / 5m (user) | Delete owned pin (DB transaction + Cloudinary cleanup) |
+| `DELETE /api/v1/pins/:id` | Private | 30 / 5m (user) | Delete owned pin (DB transaction deletes board saves, likes, views + Cloudinary cleanup) |
+| `PUT /api/v1/pins/:id/like` | Private | 60 / 1m (user) | Like a pin (idempotent) |
+| `DELETE /api/v1/pins/:id/like` | Private | 60 / 1m (user) | Unlike a pin (idempotent) |
+| `POST /api/v1/pins/:id/view` | Private | 120 / 1m (user) | Record a pin view (upsert, 30-day TTL on `viewedAt`) |
 | `POST /api/v1/boards` | Private | 20 / 10m (user) | Create board (text moderation) |
 | `GET /api/v1/boards/me` | Private | 120 / 1m (user) | Current user's boards |
 | `GET /api/v1/boards/:boardId` | Optional | 120 / 1m (user) or 600 / 1m (IP) | Board details (public or owner) |
@@ -154,3 +170,4 @@ sequenceDiagram
 - **Redis rate limiting**: Shared fail-fast `redis` client (`disableOfflineQueue: true`) + `rate-limit-redis` with `passOnStoreError: true` so Redis outages never block requests or startup. Limits live in `src/config/rateLimits.ts`.
 - **Trust proxy = 3**: The client calls `https://api.pinverse.in` directly (passing through Cloudflare and Render's internal proxy chain), so `trust proxy = 3` prevents `X-Forwarded-For` spoofing while seeing the real client IP.
 - **Cloudinary & MongoDB Atlas Vector Search**: Media stored on Cloudinary (`publicId` hidden from API responses); 768-d Gemini embeddings stored on `Pin` documents, with a one-time startup retry for `failed` or stale `pending` pins.
+- **Likes & views**: `Like` is unique on `(userId, pinId)` and supports idempotent `PUT`/`DELETE`. `PinView` is unique on `(userId, pinId)` with a 30-day TTL index on `viewedAt`. Deleting a pin removes its `BoardPin`, `Like`, and `PinView` documents in the same MongoDB transaction.
