@@ -5,3 +5,4 @@ export { updateProfile } from './update-profile.controller.js';
 export { updateAvatar } from './update-avatar.controller.js';
 export { followUser } from './follow-user.controller.js';
 export { unfollowUser } from './unfollow-user.controller.js';
+export { searchUsers } from './search-users.controller.js';

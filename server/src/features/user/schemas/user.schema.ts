@@ -1,6 +1,15 @@
 import { z } from 'zod';
 
-const reserved = ['me', 'admin'];
+const reserved = ['me', 'admin', 'search'];
+
+export const searchUsersQuerySchema = z.object({
+  q: z
+    .string({ error: 'Query must be text' })
+    .trim()
+    .toLowerCase()
+    .min(1, 'Query cannot be empty')
+    .max(30, 'Query must be 30 characters or fewer'),
+});
 
 export const updateProfileSchema = z
   .strictObject({

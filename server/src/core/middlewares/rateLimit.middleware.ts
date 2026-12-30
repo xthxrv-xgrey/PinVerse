@@ -109,6 +109,7 @@ export const userProfileLimiter = createOptionalAuthLimiter(RATE_LIMITS.userProf
 export const followUserLimiter = createLimiter(RATE_LIMITS.followUser, userOrIpKey);
 export const userPinsLimiter = createLimiter(RATE_LIMITS.userPins, ipKey);
 export const userBoardsLimiter = createLimiter(RATE_LIMITS.userBoards, ipKey);
+export const searchUsersLimiter = createLimiter(RATE_LIMITS.searchUsers, ipKey);
 
 // Pin limiters
 export const feedLimiter = createOptionalAuthLimiter(RATE_LIMITS.feed);

@@ -27,6 +27,19 @@ export const userDao = {
     UserModel.findOne({ username }).select('_id name username avatar bio').lean(),
 
   /**
+   * Prefix search on username using the unique username index.
+   * Returns only name, username, and avatar (max 10).
+   */
+  searchByUsernamePrefix: (query: string, limit = 10) => {
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return UserModel.find({ username: { $regex: `^${escaped}` } })
+      .sort({ username: 1 })
+      .limit(limit)
+      .select('name username avatar -_id')
+      .lean();
+  },
+
+  /**
    * Create a new Google authenticated user
    */
   createGoogleUser: async (data: CreateGoogleUserDTO) =>

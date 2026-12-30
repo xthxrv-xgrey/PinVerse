@@ -10,12 +10,14 @@ import {
   userPinsLimiter,
   userBoardsLimiter,
   followUserLimiter,
+  searchUsersLimiter,
 } from '#core/middlewares/rateLimit.middleware.js';
 import {
   followUser,
   getUserBoards,
   getUserPins,
   getUserProfile,
+  searchUsers,
   unfollowUser,
   updateAvatar,
   updateProfile,
@@ -34,7 +36,8 @@ router.patch(
   asyncHandler(updateAvatar)
 );
 
-// public
+// public (keep /search before /:username)
+router.get('/search', searchUsersLimiter, asyncHandler(searchUsers));
 router.get('/:username', optionalAuth, userProfileLimiter, asyncHandler(getUserProfile));
 router.get('/:username/pins', userPinsLimiter, asyncHandler(getUserPins)); // ?cursor=
 router.get('/:username/boards', userBoardsLimiter, asyncHandler(getUserBoards)); // public boards only
