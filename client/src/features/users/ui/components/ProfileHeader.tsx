@@ -166,6 +166,7 @@ const ProfileHeader = ({ profile, isOwnProfile }: ProfileHeaderProps) => {
         url={`${window.location.origin}/u/${encodeURIComponent(profile.username)}`}
         title={`${profile.name} (@${profile.username}) on PinVerse`}
         text={`Check out ${profile.name} (@${profile.username}) on PinVerse`}
+        qrUsername={profile.username}
         onClose={() => setShareOpen(false)}
       />
     </header>

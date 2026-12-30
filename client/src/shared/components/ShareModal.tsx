@@ -1,12 +1,74 @@
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  Component,
+  Suspense,
+  lazy,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { toast } from "sonner";
-import { Check, Link2, Mail, Share2, X } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  Link2,
+  Mail,
+  QrCode,
+  Share2,
+  X,
+} from "lucide-react";
+
+const ProfileQrView = lazy(() => import("./ProfileQrView"));
+
+class QrErrorBoundary extends Component<
+  { onBack: () => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex flex-col items-center gap-4">
+          <div
+            role="alert"
+            className="flex w-full flex-col items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-surface px-4 py-10 text-center"
+          >
+            <AlertCircle size={22} strokeWidth={1.8} aria-hidden="true" />
+            <p className="text-sm font-medium text-foreground">
+              Couldn&apos;t load QR code.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Try again or copy the profile link instead.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={this.props.onBack}
+            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-background px-4 text-xs font-semibold uppercase tracking-[0.12em] text-foreground transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+          >
+            <ArrowLeft size={14} strokeWidth={2} aria-hidden="true" />
+            Back
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 interface ShareModalProps {
   open: boolean;
   url: string;
   title: string;
   text: string;
+  qrUsername?: string;
   onClose: () => void;
 }
 
@@ -45,12 +107,20 @@ const TelegramIcon = () => (
 const tileClass =
   "flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-[var(--radius-control)] border border-border bg-background px-2 py-3 text-center text-[11px] font-semibold tracking-[0.04em] text-foreground transition-colors duration-150 hover:border-foreground hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground";
 
-const ShareModal = ({ open, url, title, text, onClose }: ShareModalProps) => {
+const ShareModal = ({
+  open,
+  url,
+  title,
+  text,
+  qrUsername,
+  onClose,
+}: ShareModalProps) => {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
 
   const canNativeShare =
     typeof navigator !== "undefined" && typeof navigator.share === "function";
@@ -94,9 +164,15 @@ const ShareModal = ({ open, url, title, text, onClose }: ShareModalProps) => {
     return () => {
       document.removeEventListener("keydown", handleKeyDown, true);
       setCopied(false);
+      setShowQr(false);
       previousFocusRef.current?.focus();
     };
   }, [open, onClose]);
+
+  const handleBackFromQr = () => {
+    setShowQr(false);
+    closeButtonRef.current?.focus();
+  };
 
   if (!open) return null;
 
@@ -186,10 +262,10 @@ const ShareModal = ({ open, url, title, text, onClose }: ShareModalProps) => {
               id={titleId}
               className="font-display text-lg font-extrabold tracking-[-0.02em] text-foreground"
             >
-              Share
+              {showQr && qrUsername ? "Profile QR code" : "Share"}
             </h2>
             <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {title}
+              {showQr && qrUsername ? `@${qrUsername}` : title}
             </p>
           </div>
           <button
@@ -203,41 +279,80 @@ const ShareModal = ({ open, url, title, text, onClose }: ShareModalProps) => {
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-          <button type="button" onClick={() => void handleCopy()} className={tileClass}>
-            {copied ? (
-              <Check size={20} strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <Link2 size={20} strokeWidth={1.8} aria-hidden="true" />
-            )}
-            <span>{copied ? "Copied" : "Copy link"}</span>
-          </button>
-
-          {shareLinks.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              {...(item.external
-                ? { target: "_blank", rel: "noopener noreferrer" }
-                : {})}
-              className={tileClass}
+        {showQr && qrUsername ? (
+          <QrErrorBoundary onBack={handleBackFromQr}>
+            <Suspense
+              fallback={
+                <div className="flex flex-col items-center gap-3 py-4">
+                  <div className="skeleton-shimmer h-[232px] w-[232px] rounded-[var(--radius-control)] border border-border" />
+                  <p className="text-sm font-semibold text-foreground">
+                    @{qrUsername}
+                  </p>
+                </div>
+              }
             >
-              {item.icon}
-              <span>{item.label}</span>
-            </a>
-          ))}
-
-          {canNativeShare && (
+              <ProfileQrView
+                url={url}
+                username={qrUsername}
+                onBack={handleBackFromQr}
+              />
+            </Suspense>
+          </QrErrorBoundary>
+        ) : (
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
             <button
               type="button"
-              onClick={() => void handleNativeShare()}
+              onClick={() => void handleCopy()}
               className={tileClass}
             >
-              <Share2 size={20} strokeWidth={1.8} aria-hidden="true" />
-              <span>More</span>
+              {copied ? (
+                <Check size={20} strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <Link2 size={20} strokeWidth={1.8} aria-hidden="true" />
+              )}
+              <span>{copied ? "Copied" : "Copy link"}</span>
             </button>
-          )}
-        </div>
+
+            {qrUsername && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowQr(true);
+                  closeButtonRef.current?.focus();
+                }}
+                className={tileClass}
+              >
+                <QrCode size={20} strokeWidth={1.8} aria-hidden="true" />
+                <span>QR code</span>
+              </button>
+            )}
+
+            {shareLinks.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                {...(item.external
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+                className={tileClass}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </a>
+            ))}
+
+            {canNativeShare && (
+              <button
+                type="button"
+                onClick={() => void handleNativeShare()}
+                className={tileClass}
+              >
+                <Share2 size={20} strokeWidth={1.8} aria-hidden="true" />
+                <span>More</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
