@@ -30,6 +30,7 @@ erDiagram
   PIN ||--o{ COMMENT : "has"
   USER ||--o{ NOTIFICATION : "receives"
   PIN ||--o{ NOTIFICATION : "triggers"
+  USER ||--o{ FOLLOW : "follows"
 
   USER {
     string email
@@ -92,6 +93,10 @@ erDiagram
     ObjectId commentId
     date readAt
     date createdAt
+  }
+  FOLLOW {
+    ObjectId followerId
+    ObjectId followingId
   }
 ```
 
@@ -160,7 +165,10 @@ sequenceDiagram
 | `GET /api/v1/auth/me` | Private | 120 / 1m (user) | Fetches current user |
 | `PATCH /api/v1/users/me` | Private | 15 / 10m (user) | Updates name, bio, username (moderates changed fields) |
 | `PATCH /api/v1/users/me/avatar` | Private | 5 / 15m (user) | Updates avatar (image moderation + Cloudinary) |
-| `GET /api/v1/users/:username` | Public | 600 / 1m (IP) | Public user profile |
+| `GET /api/v1/users/search` | Public | 120 / 1m (IP) | Prefix username search (max 10; `name`, `username`, `avatar`) |
+| `GET /api/v1/users/:username` | Optional | 120 / 1m (user) or 600 / 1m (IP) | Public user profile with `followerCount`, `followingCount`, `followedByMe` |
+| `PUT /api/v1/users/:username/follow` | Private | 60 / 1m (user) | Follow a user (idempotent, no self-follow) |
+| `DELETE /api/v1/users/:username/follow` | Private | 60 / 1m (user) | Unfollow a user (idempotent) |
 | `GET /api/v1/users/:username/pins` | Public | 600 / 1m (IP) | Paginated user pins |
 | `GET /api/v1/users/:username/boards` | Public | 600 / 1m (IP) | User's public boards |
 | `GET /api/v1/pins` | Optional | 120 / 1m (user) or 600 / 1m (IP) | Paginated home feed (personalised via Redis + vector search for active users, latest fallback) |
@@ -198,4 +206,5 @@ sequenceDiagram
 - **Cloudinary & MongoDB Atlas Vector Search**: Media stored on Cloudinary (`publicId` hidden from API responses); 768-d Gemini embeddings stored on `Pin` documents, with a one-time startup retry for `failed` or stale `pending` pins.
 - **Likes, views & comments**: `Like` is unique on `(userId, pinId)` and supports idempotent `PUT`/`DELETE`. `PinView` is unique on `(userId, pinId)` with a 30-day TTL index on `viewedAt`. `Comment` stores plain text (max 300 chars), moderated fail-closed before save, deletable by comment author or pin owner. Deleting a pin removes its `BoardPin`, `Like`, `PinView`, and `Comment` documents in the same MongoDB transaction.
 - **Personalised feed**: `GET /api/v1/pins` uses `optionalAuth` with zero Gemini calls. For active users, recent saves (5), likes (3), and views (1) are scored with recency decay (`1 / (1 + ageDays / 7)`); comments do not count. Up to 5 seeds with ready embeddings run `$vectorSearch` in parallel, excluding own and saved pins from recommendations only. Results are interleaved ~7 similar : 3 latest (up to 100 unique IDs) and cached in Redis at `feed:user:<userId>` (`{ feedId, ids }`, TTL 10m refreshed on read). Cursors encode `p:<feedId>:<offset>` so expired or rebuilt lists never reuse old offsets, then continue from the newest pin (`l:<feedId>[:<lastId>]`) skipping cached IDs. Redis or vector failures fall back to the latest feed. Client query keys are scoped by `userId` or `"guest"`.
-- **In-app notifications**: Stored in the same MongoDB database (`notifications` collection) with a 30-day TTL on `createdAt`. Created best-effort on like/comment for another user's pin (never self-actions, saves, or views), so notification failures never fail the triggering request. A partial unique index on `{ actorId, pinId, type: 'like' }` prevents duplicate like notifications on spam; unliking deletes the like notification, and deleting a comment or pin deletes its notifications. Client polls unread count every 60s only while logged in and the tab is visible.
+- **In-app notifications**: Stored in the same MongoDB database (`notifications` collection) with a 30-day TTL on `createdAt`. Created best-effort on like/comment/follow for another user (never self-actions, saves, or views), so notification failures never fail the triggering request. Two distinct partial unique indexes prevent spam duplicates safely online: `{ actorId, pinId, type: 'like' }` (kept unchanged for existing production indexes) and `{ actorId, recipientId, type: 'follow' }`. Follow notifications have `pinId: null`. Unliking or unfollowing deletes the corresponding notification, and deleting a comment or pin deletes its notifications. Client polls unread count every 60s only while logged in and the tab is visible.
+- **Follow & username search**: `Follow` is unique on `(followerId, followingId)` with a `followingId` index for follower counts; no route exposes follower/following lists. `GET /api/v1/users/search?q=` escapes regex input, matches `^q` against the unique `username` index, caps at 10 results (`name`, `username`, `avatar`), and is registered before `/:username`. `"search"` is a reserved username.
