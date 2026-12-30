@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { AlertCircle, ArrowUpRight, ImagePlus, RefreshCw } from "lucide-react";
 import { getApiErrorMessage } from "@/libs/apiError";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/shared/components/BrandLogo";
 import { useFeedQuery } from "../../queries/useFeedQuery";
 import StateView from "../components/StateView";
 import PinGridSkeleton from "../components/PinGridSkeleton";
@@ -41,55 +42,79 @@ const Home = () => {
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage, pins.length]);
 
+  const masthead = (
+    <header className="mb-3 border-b border-border pb-3 pt-4 md:mb-4 md:pb-4 md:pt-6">
+      <h1 className="font-display text-3xl font-extrabold leading-none tracking-[-0.04em] text-foreground md:text-5xl">
+        {BRAND_NAME}
+        <span className="text-subtle-foreground">.</span>
+      </h1>
+      <p className="mt-1.5 text-xs font-medium text-muted-foreground md:mt-2 md:text-sm">
+        {BRAND_TAGLINE}
+      </p>
+    </header>
+  );
+
   if (isPending) {
-    return <PinGridSkeleton count={18} />;
+    return (
+      <section aria-label="Home feed">
+        {masthead}
+        <PinGridSkeleton count={18} />
+      </section>
+    );
   }
 
   if (isError && pins.length === 0) {
     return (
-      <StateView
-        icon={AlertCircle}
-        tone="error"
-        title="Couldn't load the feed"
-        description={getApiErrorMessage(
-          error,
-          "Check your connection and try again.",
-        )}
-        action={
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-accent-hover"
-          >
-            <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
-            Try again
-          </button>
-        }
-      />
+      <section aria-label="Home feed">
+        {masthead}
+        <StateView
+          icon={AlertCircle}
+          tone="error"
+          title="Couldn't load the feed"
+          description={getApiErrorMessage(
+            error,
+            "Check your connection and try again.",
+          )}
+          action={
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-accent-hover"
+            >
+              <RefreshCw size={14} strokeWidth={2} aria-hidden="true" />
+              Try again
+            </button>
+          }
+        />
+      </section>
     );
   }
 
   if (pins.length === 0) {
     return (
-      <StateView
-        icon={ImagePlus}
-        title="The wall is blank."
-        description="Good eye. Pin the first frame and set the tone."
-        action={
-          <Link
-            to="/create"
-            className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-accent-hover"
-          >
-            Create a pin
-            <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
-          </Link>
-        }
-      />
+      <section aria-label="Home feed">
+        {masthead}
+        <StateView
+          icon={ImagePlus}
+          title="The wall is blank."
+          description="Good eye. Pin the first frame and set the tone."
+          action={
+            <Link
+              to="/create"
+              className="inline-flex h-11 items-center gap-2 rounded-[var(--radius-control)] border border-foreground bg-foreground px-6 text-xs font-semibold uppercase tracking-[0.14em] text-background transition-colors hover:bg-accent-hover"
+            >
+              Create a pin
+              <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
+            </Link>
+          }
+        />
+      </section>
     );
   }
 
   return (
     <section aria-label="Home feed">
+      {masthead}
       <PinGrid pins={pins} />
 
       {hasNextPage && (
